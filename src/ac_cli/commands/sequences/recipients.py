@@ -120,18 +120,139 @@ def recipients_history(
     )
 
 
+#: The most Signals people one call adds. The API holds the same limit.
+_MAX_SIGNALS_PEOPLE = 10
+
+_SIGNALS_FIELDS = [
+    ("full_name", "Name"),
+    ("outcome", "Outcome"),
+    ("reason", "Reason"),
+    ("crm_person_id", "CRM person ID"),
+    ("prospect_id", "Prospect ID"),
+]
+
+
+def _signals_items(
+    prospects: list[str], people: list[str], named: list[str]
+) -> list[dict[str, object]]:
+    """Builds one Signals item for each prospect, in the order given.
+
+    Args:
+        prospects: The prospects whose top person to add.
+        people: The `PROSPECT_ID:PERSON_ID` pairs.
+        named: The `PROSPECT_ID:SIGNAL_ID` pairs.
+
+    Returns:
+        One item for each prospect.
+
+    Raises:
+        typer.BadParameter: A pair is not two ids with a colon, a prospect is
+          given both alone and with people, or the call names too many people.
+    """
+    chosen: dict[str, dict[str, list[str]]] = {one: {} for one in prospects}
+    for pairs, field, hint, shape in (
+        (people, "person_ids", "--signals-person", "PROSPECT_ID:PERSON_ID"),
+        (named, "named_signal_ids", "--signals-named", "PROSPECT_ID:SIGNAL_ID"),
+    ):
+        for pair in pairs:
+            prospect_id, colon, other_id = pair.partition(":")
+            if not colon or not prospect_id or not other_id:
+                raise typer.BadParameter(f"Use {shape}, not {pair}.", param_hint=hint)
+            if prospect_id in prospects:
+                raise typer.BadParameter(
+                    f"Prospect {prospect_id} is also given with --signals-prospect. "
+                    "Give it one way.",
+                    param_hint=hint,
+                )
+            chosen.setdefault(prospect_id, {}).setdefault(field, []).append(other_id)
+    total = len(prospects) + len(people) + len(named)
+    if total > _MAX_SIGNALS_PEOPLE:
+        raise typer.BadParameter(
+            f"One call adds at most {_MAX_SIGNALS_PEOPLE} Signals people, not {total}."
+        )
+    return [{"prospect_id": one, **ids} for one, ids in chosen.items()]
+
+
+def _add_signals(
+    sequence_id: str, source: dict, reenroll: bool, yes: bool, json_output: bool
+) -> None:
+    """Sends one Signals request and prints one row for each person.
+
+    It never adds a previous recipient again by itself. `AC_YES` skips the
+    save prompt only, so a person reaches the sequence again only with
+    `--reenroll`.
+    """
+    if not should_skip_confirm(yes):
+        typer.confirm(
+            f"Save these Signals people to the CRM, mark their prospects promoted "
+            f"(this cannot be undone), and add them to sequence {sequence_id}?",
+            abort=True,
+        )
+    data = _api_request(
+        "post",
+        f"{_SEQUENCES}/sequences/{sequence_id}/recipients",
+        json={"source": source, "reenroll": reenroll},
+    ).json()
+    if json_output:
+        print_json(data)
+        return
+    rows = data.get("signals") or []
+    print_table(rows, _SIGNALS_FIELDS, title=f"Signals people ({len(rows)})")
+    if any(row.get("outcome") == "requires_confirmation" for row in rows):
+        rprint(
+            "[yellow]Some people were in this sequence before. "
+            "Run again with --reenroll to add them again.[/yellow]"
+        )
+
+
 @recipients_app.command("add")
 def recipients_add(
     ctx: typer.Context,
     sequence_id: str = typer.Argument(..., help="Sequence ID"),
     prospect_ids: str = typer.Option(
-        None, "--prospect-ids", "-p", help="Comma-separated prospect IDs"
+        None,
+        "--prospect-ids",
+        "-p",
+        help=(
+            "Comma-separated CRM person IDs. For people in the Signals app, use "
+            "--signals-prospect, --signals-person or --signals-named."
+        ),
     ),
     crm_list_id: str | None = typer.Option(
         None, "--crm-list-id", help="CRM list ID to add members from"
     ),
     source: str | None = typer.Option(
         None, help="Raw JSON source object (advanced, overrides other options)"
+    ),
+    signals_prospect: list[str] = typer.Option(
+        [],
+        "--signals-prospect",
+        help=(
+            "A Signals prospect ID (the id of `ac agentic prospects list`). Adds "
+            "its top person. Saves the person to the CRM and marks the prospect "
+            "promoted, which cannot be undone. A repeat is safe. Repeat the option "
+            "for each prospect."
+        ),
+    ),
+    signals_person: list[str] = typer.Option(
+        [],
+        "--signals-person",
+        help=(
+            "PROSPECT_ID:PERSON_ID. The person id is the Person ID column of "
+            "`ac agentic prospects people` (items[].id in --json). Saves the "
+            "person to the CRM, marks the prospect promoted, then adds the person. "
+            "Repeat for each person."
+        ),
+    ),
+    signals_named: list[str] = typer.Option(
+        [],
+        "--signals-named",
+        help=(
+            "PROSPECT_ID:SIGNAL_ID for a person a signal names (items[].signal.id "
+            "of `ac agentic prospects signals --json`). Saves the person to the "
+            "CRM, marks the prospect promoted, then adds the person. Repeat for "
+            "each signal."
+        ),
     ),
     reenroll: bool = typer.Option(
         False,
@@ -142,16 +263,32 @@ def recipients_add(
             "sequence. Without this they are reported and skipped (ENG-1188)."
         ),
     ),
+    yes: bool = typer.Option(
+        False, "--yes", "-y", help="Skip the confirmation before a Signals save."
+    ),
     json_output: bool = JSON_OPTION,
 ) -> None:
-    """Add recipients to a sequence from prospect IDs or a CRM list.
+    """Add recipients to a sequence from CRM person IDs, a CRM list or Signals.
 
     Re-adding a prospect previously removed (or whose enrolment completed or
     errored) is not silent: it is reported under ``requires_confirmation`` and
     only reactivated with ``--reenroll`` (or after confirming the prompt).
     Re-adding an already-active prospect is a safe skip (ENG-1188).
+
+    The --signals-* options save Signals people to the CRM and add them in one
+    call. Each person gets one result row.
     """
     set_json_mode(json_output)
+
+    if signals_prospect or signals_person or signals_named:
+        if prospect_ids or crm_list_id or source:
+            raise typer.BadParameter(
+                "Give the --signals-* options alone, without --prospect-ids, "
+                "--crm-list-id or --source."
+            )
+        items = _signals_items(signals_prospect, signals_person, signals_named)
+        _add_signals(sequence_id, {"type": "signals", "items": items}, reenroll, yes, json_output)
+        return
 
     if source:
         try:
@@ -162,6 +299,9 @@ def recipients_add(
         # Wrap in {"source": ...} if not already wrapped
         if "source" not in body:
             body = {"source": body}
+        if isinstance(body["source"], dict) and body["source"].get("type") == "signals":
+            _add_signals(sequence_id, body["source"], reenroll, yes, json_output)
+            return
     elif prospect_ids:
         ids = [pid.strip() for pid in prospect_ids.split(",") if pid.strip()]
         body = {"source": {"type": "explicit", "prospect_ids": ids}}
