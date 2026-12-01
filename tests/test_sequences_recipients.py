@@ -3,6 +3,7 @@
 import json
 
 import httpx
+import pytest
 
 
 def _add_response(added=None, already_active=None, requires_confirmation=None):
@@ -420,3 +421,199 @@ def test_recipients_list_sends_an_offset_without_a_limit(invoke, mock_api):
     params = route.calls.last.request.url.params
     assert params["offset"] == "500"
     assert "limit" not in params
+
+
+_ADD_URL = "/api/v1/sequences/sequences/seq-1/recipients"
+
+
+def _signals_row(outcome="added", **extra):
+    row = {
+        "prospect_id": "p1",
+        "prospect_person_id": "pp1",
+        "signal_id": None,
+        "crm_person_id": "crm-1",
+        "full_name": "Alex Ward",
+        "outcome": outcome,
+        "reason": None,
+    }
+    row.update(extra)
+    return row
+
+
+def _signals_response(*rows, added=None):
+    body = _add_response(added=added)
+    body["signals"] = list(rows)
+    return body
+
+
+def _sent(route, index=0):
+    return json.loads(route.calls[index].request.content)
+
+
+def test_recipients_add_signals_options_build_one_item_per_prospect(invoke, mock_api):
+    """Bare prospects, person pairs and named pairs make one item per prospect."""
+    route = mock_api.post(_ADD_URL).respond(201, json=_signals_response(_signals_row()))
+    result = invoke(
+        [
+            "sequences",
+            "recipients",
+            "add",
+            "seq-1",
+            "--signals-prospect",
+            "p1",
+            "--signals-person",
+            "p2:pp2",
+            "--signals-person",
+            "p2:pp3",
+            "--signals-named",
+            "p2:sig1",
+            "--yes",
+        ]
+    )
+    assert result.exit_code == 0, result.output
+    assert len(route.calls) == 1
+    assert _sent(route) == {
+        "source": {
+            "type": "signals",
+            "items": [
+                {"prospect_id": "p1"},
+                {"prospect_id": "p2", "person_ids": ["pp2", "pp3"], "named_signal_ids": ["sig1"]},
+            ],
+        },
+        "reenroll": False,
+    }
+
+
+def test_recipients_add_signals_table_has_one_row_per_person(invoke, mock_api, table_column):
+    mock_api.post(_ADD_URL).respond(
+        201,
+        json=_signals_response(
+            _signals_row(),
+            _signals_row(
+                "requires_confirmation",
+                full_name="Josh Lee",
+                reason="This person was in the sequence before (status: removed).",
+            ),
+        ),
+    )
+    result = invoke(
+        ["sequences", "recipients", "add", "seq-1", "--signals-person", "p1:pp1", "--yes"]
+    )
+    assert result.exit_code == 0, result.output
+    assert "Alex Ward" in table_column(result.output, 0)
+    assert "requires_confirmation" in table_column(result.output, 1)
+    assert "--reenroll" in result.output
+
+
+def test_recipients_add_signals_json_prints_the_answer(invoke, mock_api):
+    body = _signals_response(_signals_row())
+    mock_api.post(_ADD_URL).respond(201, json=body)
+    result = invoke(
+        ["sequences", "recipients", "add", "seq-1", "--signals-prospect", "p1", "--json", "--yes"]
+    )
+    assert result.exit_code == 0, result.output
+    assert json.loads(result.output) == body
+
+
+def test_recipients_add_signals_never_reenrols_under_ac_yes(invoke, mock_api, monkeypatch):
+    """AC_YES skips the save prompt, and a previous recipient is not added again."""
+    monkeypatch.setenv("AC_YES", "1")
+    route = mock_api.post(_ADD_URL).respond(
+        200, json=_signals_response(_signals_row("requires_confirmation", reason="before"))
+    )
+    for extra in ([], ["--json"]):
+        result = invoke(
+            ["sequences", "recipients", "add", "seq-1", "--signals-prospect", "p1", *extra]
+        )
+        assert result.exit_code == 0, result.output
+    assert len(route.calls) == 2
+    assert all(_sent(route, i)["reenroll"] is False for i in range(2))
+
+
+def test_recipients_add_signals_source_json_never_reenrols(invoke, mock_api, monkeypatch):
+    """A raw --source of type signals takes the same one-request path."""
+    monkeypatch.setenv("AC_YES", "1")
+    route = mock_api.post(_ADD_URL).respond(
+        200, json=_signals_response(_signals_row("requires_confirmation", reason="before"))
+    )
+    source = json.dumps({"type": "signals", "items": [{"prospect_id": "p1"}]})
+    result = invoke(["sequences", "recipients", "add", "seq-1", "--source", source])
+    assert result.exit_code == 0, result.output
+    assert len(route.calls) == 1
+    assert _sent(route)["reenroll"] is False
+
+
+def test_recipients_add_signals_reenroll_sends_true(invoke, mock_api):
+    route = mock_api.post(_ADD_URL).respond(201, json=_signals_response(_signals_row()))
+    result = invoke(
+        [
+            "sequences",
+            "recipients",
+            "add",
+            "seq-1",
+            "--signals-prospect",
+            "p1",
+            "--reenroll",
+            "--yes",
+        ]
+    )
+    assert result.exit_code == 0, result.output
+    assert _sent(route)["reenroll"] is True
+
+
+def test_recipients_add_signals_asks_before_the_save(invoke, mock_api):
+    route = mock_api.post(_ADD_URL).respond(201, json=_signals_response(_signals_row()))
+    result = invoke(
+        ["sequences", "recipients", "add", "seq-1", "--signals-prospect", "p1"], input="n\n"
+    )
+    assert result.exit_code == 1
+    assert "promoted" in result.output
+    assert not route.called
+
+
+def test_recipients_add_signals_maps_api_errors(invoke, mock_api):
+    mock_api.post(_ADD_URL).respond(404, json={"detail": "Sequence not found"})
+    result = invoke(
+        ["sequences", "recipients", "add", "seq-1", "--signals-prospect", "p1", "--json", "--yes"]
+    )
+    assert result.exit_code == 3
+    assert json.loads(result.output)["status_code"] == 404
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        ["--signals-person", "p1"],
+        ["--signals-person", "p1:"],
+        ["--signals-named", ":sig1"],
+        ["--signals-prospect", "p1", "--signals-person", "p1:pp1"],
+        ["--signals-prospect", "p1", "--prospect-ids", "c1"],
+        ["--signals-prospect", "p1", "--crm-list-id", "l1"],
+        ["--signals-prospect", "p1", "--source", '{"type": "explicit", "prospect_ids": []}'],
+        [arg for i in range(11) for arg in ("--signals-prospect", f"p{i}")],
+    ],
+    ids=[
+        "no_colon",
+        "empty_person",
+        "empty_prospect",
+        "bare_and_pair",
+        "with_crm_ids",
+        "with_crm_list",
+        "with_source",
+        "over_the_cap",
+    ],
+)
+def test_recipients_add_signals_refuses_bad_input_before_any_call(invoke, mock_api, args):
+    route = mock_api.post(_ADD_URL).respond(201, json=_signals_response())
+    result = invoke(["sequences", "recipients", "add", "seq-1", *args, "--yes"])
+    assert result.exit_code == 2, result.output
+    assert not route.called
+
+
+def test_recipients_add_help_names_crm_ids_and_signals_options(invoke):
+    result = invoke(["sequences", "recipients", "add", "--help"])
+    assert result.exit_code == 0
+    text = " ".join(result.output.split())
+    assert "CRM person IDs" in text
+    for option in ("--signals-prospect", "--signals-person", "--signals-named"):
+        assert option in text
