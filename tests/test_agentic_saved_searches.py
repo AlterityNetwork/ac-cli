@@ -695,9 +695,8 @@ def test_get_prints_the_capability_and_the_stored_version(invoke, mock_api):
 
 def test_create_sends_another_capability_and_its_brief(invoke, mock_api):
     people_brief = {
-        "sources": ["provider_discovery"],
-        "company_scope": {"companies": [{"kind": "domain", "value": "acme.test"}]},
-        "persona": {"titles": ["CTO"]},
+        "query": "CTOs at acme.test",
+        "filters": {"titles": ["CTO"], "target": 10},
     }
     detail = {**DETAIL, "capability_id": "people.search", "brief": people_brief}
     route = mock_api.post(BASE).respond(201, json=detail)
