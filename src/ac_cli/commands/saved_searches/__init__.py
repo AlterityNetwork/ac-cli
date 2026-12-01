@@ -16,7 +16,14 @@ from ac_cli.commands._helpers import (
     set_json_mode,
     should_skip_confirm,
 )
-from ac_cli.formatting import as_text, console, print_detail, print_json, print_table
+from ac_cli.formatting import (
+    as_text,
+    console,
+    print_detail,
+    print_json,
+    print_table,
+    styled,
+)
 
 app = typer.Typer(help="Manage repeatable agentic saved searches")
 
@@ -133,11 +140,39 @@ def _print_next_page(
     console.print(*parts, soft_wrap=True)
 
 
+_PAUSED_FIELDS = [
+    ("id", "Saved search ID"),
+    ("name", "Name"),
+    ("capability_id", "Type"),
+    ("paused_at", "Paused at"),
+]
+_RESUMED_FIELDS = [
+    ("id", "Saved search ID"),
+    ("name", "Name"),
+    ("capability_id", "Type"),
+]
+_NOT_RESUMED_FIELDS = [
+    ("id", "Saved search ID"),
+    ("name", "Name"),
+    ("reason", "Reason"),
+]
+_RESUME_HINT = "Resume with: ac agentic saved-searches schedule resume"
+
+
 def _schedule_text(schedule: dict | None) -> str | None:
-    """Render one schedule as its cron and zone, or None when there is none."""
+    """Render one schedule as its cron and zone, or None when there is none.
+
+    A paused schedule ends with "(paused)", so a list shows the pause.
+    """
     if not schedule:
         return None
-    return f"{schedule['cron']} {schedule['timezone']}"
+    text = f"{schedule['cron']} {schedule['timezone']}"
+    return f"{text} (paused)" if schedule.get("paused") else text
+
+
+def _date_of(value: object) -> str:
+    """Return the date part of an ISO date-time, or the value as text."""
+    return str(value)[:10] if value else ""
 
 
 _LAST_START_WORDS = {
@@ -156,6 +191,15 @@ def _print_schedule(data: dict) -> None:
         rprint("No schedule. The saved search runs only when someone starts it.")
         return
     rprint("[bold]Schedule:[/bold]", as_text(text))
+    paused = schedule.get("paused") if isinstance(schedule, dict) else None
+    if paused:
+        rprint(
+            styled(
+                "[yellow]Paused since {}:[/yellow] no activity for 30 days.",
+                _date_of(paused.get("since")),
+            )
+        )
+        rprint(as_text(_RESUME_HINT))
     last_start = schedule.get("last_start") if isinstance(schedule, dict) else None
     if last_start:
         words = _LAST_START_WORDS.get(last_start.get("outcome"), "did not start")
@@ -519,3 +563,54 @@ def saved_search_schedule_clear(
         print_json({"id": search_id, "schedule": None})
         return
     rprint("[green]Schedule stopped:[/green]", as_text(search_id))
+
+
+@schedule_app.command("paused")
+def saved_search_schedule_paused(
+    ctx: typer.Context,
+    json_output: bool = JSON_OPTION,
+) -> None:
+    """List the saved searches whose schedule paused because nobody used the product."""
+    set_json_mode(json_output)
+    data = _api_request("get", f"{_SAVED_SEARCHES}/schedules/paused").json()
+    if json_output:
+        print_json(data)
+        return
+    searches = data.get("searches") or []
+    if not searches:
+        rprint("No scheduled search is paused.")
+        return
+    rprint(styled("[bold]Paused since:[/bold] {}", _date_of(data.get("paused_since"))))
+    print_table(searches, _PAUSED_FIELDS, title="Paused scheduled searches")
+    rprint(as_text(_RESUME_HINT))
+
+
+@schedule_app.command("resume")
+def saved_search_schedule_resume(
+    ctx: typer.Context,
+    yes: bool = typer.Option(False, "--yes", "-y", help="Skip confirmation"),
+    json_output: bool = JSON_OPTION,
+) -> None:
+    """Resume every paused schedule of the organization. You become the author of each."""
+    set_json_mode(json_output)
+    if not should_skip_confirm(yes):
+        typer.confirm(
+            "Resume every paused scheduled search? You become the author of each.",
+            abort=True,
+        )
+    data = _api_request("post", f"{_SAVED_SEARCHES}/schedules/resume").json()
+    if json_output:
+        print_json(data)
+        return
+    resumed = data.get("resumed") or []
+    not_resumed = data.get("not_resumed") or []
+    if not resumed and not not_resumed:
+        rprint("No scheduled search was paused.")
+        return
+    if resumed:
+        noun = "search" if len(resumed) == 1 else "searches"
+        rprint(styled("[green]Resumed {} scheduled {}.[/green]", len(resumed), noun))
+        print_table(resumed, _RESUMED_FIELDS, title="Resumed")
+    if not_resumed:
+        rprint(styled("[yellow]{} not resumed.[/yellow] Each stays paused.", len(not_resumed)))
+        print_table(not_resumed, _NOT_RESUMED_FIELDS, title="Not resumed")
