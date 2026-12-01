@@ -1,6 +1,7 @@
 """Tests for sequences recipients commands."""
 
 import json
+import re
 
 import httpx
 import pytest
@@ -613,7 +614,8 @@ def test_recipients_add_signals_refuses_bad_input_before_any_call(invoke, mock_a
 def test_recipients_add_help_names_crm_ids_and_signals_options(invoke):
     result = invoke(["sequences", "recipients", "add", "--help"])
     assert result.exit_code == 0
-    text = " ".join(result.output.split())
+    text = re.sub(r"\x1b\[[0-9;]*m", "", result.output)
+    text = " ".join(re.sub(r"[\u2500-\u257f]", " ", text).split())
     assert "CRM person IDs" in text
     for option in ("--signals-prospect", "--signals-person", "--signals-named"):
         assert option in text
