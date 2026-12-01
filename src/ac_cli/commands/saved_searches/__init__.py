@@ -195,7 +195,7 @@ def _print_schedule(data: dict) -> None:
     if paused:
         rprint(
             styled(
-                "[yellow]Paused since {}:[/yellow] no activity for 30 days.",
+                "[yellow]Paused since {}:[/yellow] no recent activity in the organization.",
                 _date_of(paused.get("since")),
             )
         )

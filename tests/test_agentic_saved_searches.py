@@ -416,7 +416,7 @@ def test_schedule_get_shows_a_pause_and_its_date(invoke, mock_api):
 
     assert result.exit_code == 0
     assert "0 9 * * 1" in result.output
-    assert "Paused since 2026-11-20: no activity for 30 days" in result.output
+    assert "Paused since 2026-11-20: no recent activity in the organization." in result.output
     assert "schedule resume" in result.output
 
 
