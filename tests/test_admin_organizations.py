@@ -62,6 +62,26 @@ def test_orgs_get(invoke, mock_api):
     assert "Test Corp" in result.output
 
 
+def test_orgs_get_shows_when_scheduled_searches_paused(invoke, mock_api):
+    org = {**SAMPLE_ORG, "scheduled_searches_paused_at": "2026-11-20T06:00:00Z"}
+    mock_api.get("/api/v1/admin/organizations/org-1").respond(200, json=org)
+
+    result = invoke(["admin", "orgs", "get", "org-1"])
+
+    assert result.exit_code == 0
+    assert "Searches paused since:" in result.output
+    assert "2026-11-20" in result.output
+
+
+def test_orgs_get_json_keeps_the_pause_time(invoke, mock_api):
+    org = {**SAMPLE_ORG, "scheduled_searches_paused_at": "2026-11-20T06:00:00Z"}
+    mock_api.get("/api/v1/admin/organizations/org-1").respond(200, json=org)
+
+    result = invoke(["admin", "orgs", "get", "org-1", "--json"])
+
+    assert json.loads(result.output)["scheduled_searches_paused_at"] == "2026-11-20T06:00:00Z"
+
+
 def test_orgs_get_not_found(invoke, mock_api):
     mock_api.get("/api/v1/admin/organizations/bad").respond(404, json={"detail": "Not found"})
     result = invoke(["admin", "orgs", "get", "bad"])

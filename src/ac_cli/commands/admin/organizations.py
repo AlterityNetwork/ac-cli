@@ -99,6 +99,7 @@ def organizations_get(
             ("slug", "Slug"),
             ("plan", "Plan"),
             ("created_at", "Created"),
+            ("scheduled_searches_paused_at", "Searches paused since"),
         ],
     )
 
