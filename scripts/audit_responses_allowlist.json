@@ -588,18 +588,6 @@
     "reason": "Read existed when the response audit landed (ENG-3053); the route does not return this key, so the CLI shows a blank or '?'. Fix the read, then remove this entry."
   },
   {
-    "method": "GET",
-    "path": "/api/v1/workflows/{id}/schedule",
-    "key": "enabled",
-    "reason": "Read existed when the response audit landed (ENG-3053); the route does not return this key, so the CLI shows a blank or '?'. Fix the read, then remove this entry."
-  },
-  {
-    "method": "GET",
-    "path": "/api/v1/workflows/{id}/schedules",
-    "key": "enabled",
-    "reason": "Read existed when the response audit landed (ENG-3053); the route does not return this key, so the CLI shows a blank or '?'. Fix the read, then remove this entry."
-  },
-  {
     "method": "POST",
     "path": "/api/v1/crm/communications/generate-draft",
     "key": "content",
