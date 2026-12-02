@@ -26,10 +26,10 @@ def apps_list(
         print_json(data)
         return
 
-    items = data if isinstance(data, list) else data.get("apps", [])
+    items = data.get("items", [])
     print_table(
         items,
-        [("id", "ID"), ("name", "Name"), ("slug", "Slug"), ("status", "Status")],
+        [("id", "ID"), ("display_name", "Name"), ("slug", "Slug"), ("status", "Status")],
         title=f"Apps ({len(items)})",
     )
 

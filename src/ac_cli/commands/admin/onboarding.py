@@ -133,7 +133,7 @@ def onboarding_list(
         return
 
     print_table(
-        data.get("items", data.get("data", [])),
+        data.get("items", []),
         [
             ("organization_id", "Org ID"),
             ("organization_name", "Org Name"),
@@ -216,7 +216,7 @@ def onboarding_impersonate(
         print_json(data)
         return
 
-    rprint(styled("[green]Magic link:[/green] {}", data.get("magic_link", "")))
+    rprint(styled("[green]Magic link:[/green] {}", data.get("impersonation_link", "")))
 
 
 @onboarding_app.command("end-impersonation")

@@ -81,9 +81,9 @@ SAMPLE_DETAILS = {
         {
             "id": "rec-1",
             "model_id": "gpt-4",
-            "user_email": "alice@example.com",
+            "user_id": "user-alice",
             "workflow_id": "wf-enrich",
-            "tokens": 500,
+            "total_tokens": 500,
             "cost": 0.015,
             "created_at": "2026-03-20T10:00:00Z",
         },
@@ -215,6 +215,7 @@ def test_ai_usage_details(invoke, mock_api):
     result = invoke(["admin", "ai-usage", "details"])
     assert result.exit_code == 0
     assert "rec-1" in result.output
+    assert "user-alice" in result.output
 
 
 def test_ai_usage_details_json(invoke, mock_api):

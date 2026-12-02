@@ -161,7 +161,9 @@ def test_onboarding_impersonate(invoke, mock_api):
     mock_api.post(f"{_BASE}/accounts/org-onboard-1/impersonate").respond(
         200,
         json={
-            "magic_link": "https://app.example.com/magic/xyz789",
+            "impersonation_link": "https://app.example.com/magic/xyz789",
+            "user_id": "u-1",
+            "organization_id": "org-onboard-1",
         },
     )
     result = invoke(["admin", "onboarding", "impersonate", "org-onboard-1"])

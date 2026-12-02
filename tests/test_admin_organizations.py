@@ -13,7 +13,7 @@ SAMPLE_ORG = {
 }
 
 SAMPLE_MEMBER = {
-    "user_id": "u-1",
+    "profile_id": "u-1",
     "email": "member@test.com",
     "role": "admin",
 }
@@ -140,13 +140,16 @@ def test_orgs_members(invoke, mock_api):
     mock_api.get("/api/v1/admin/organizations/org-1/members").respond(
         200,
         json={
-            "data": [SAMPLE_MEMBER],
+            "members": [SAMPLE_MEMBER],
+            "page": 1,
+            "page_size": 50,
             "total": 1,
         },
     )
     result = invoke(["admin", "orgs", "members", "org-1"])
     assert result.exit_code == 0
     assert "member@test.com" in result.output
+    assert "u-1" in result.output
 
 
 def test_orgs_add_member(invoke, mock_api):

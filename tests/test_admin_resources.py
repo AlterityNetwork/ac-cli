@@ -2,19 +2,31 @@
 
 import json
 
-SAMPLE_RESOURCE = {"id": "r-1", "name": "Guide.pdf", "status": "processed", "type": "pdf"}
-SAMPLE_CHUNK = {"id": "ch-1", "index": 0, "token_count": 128}
+SAMPLE_RESOURCE = {
+    "id": "r-1",
+    "source_name": "Guide.pdf",
+    "status": "active",
+    "file_type": "pdf",
+    "date_added": "2026-01-01T00:00:00Z",
+}
+SAMPLE_CHUNK = {
+    "id": "ch-1",
+    "chunk_index": 7,
+    "chunk_text": "hello",
+    "created_at": "2026-01-01T00:00:00Z",
+}
 
 
 def test_resources_list(invoke, mock_api):
-    mock_api.get("/api/v1/admin/resources").respond(200, json={"data": [SAMPLE_RESOURCE]})
+    mock_api.get("/api/v1/admin/resources").respond(200, json={"items": [SAMPLE_RESOURCE]})
     result = invoke(["admin", "resources", "list"])
     assert result.exit_code == 0
     assert "Guide.pdf" in result.output
+    assert "pdf" in result.output
 
 
 def test_resources_list_json(invoke, mock_api):
-    mock_api.get("/api/v1/admin/resources").respond(200, json={"data": [SAMPLE_RESOURCE]})
+    mock_api.get("/api/v1/admin/resources").respond(200, json={"items": [SAMPLE_RESOURCE]})
     result = invoke(["admin", "resources", "list", "--json"])
     assert result.exit_code == 0
     json.loads(result.output)
@@ -25,6 +37,7 @@ def test_resources_get(invoke, mock_api):
     result = invoke(["admin", "resources", "get", "r-1"])
     assert result.exit_code == 0
     assert "Guide.pdf" in result.output
+    assert "2026-01-01" in result.output
 
 
 def test_resources_get_json(invoke, mock_api):
@@ -36,13 +49,14 @@ def test_resources_get_json(invoke, mock_api):
 
 
 def test_resources_chunks(invoke, mock_api):
-    mock_api.get("/api/v1/admin/resources/r-1/chunks").respond(200, json={"chunks": [SAMPLE_CHUNK]})
+    mock_api.get("/api/v1/admin/resources/r-1/chunks").respond(200, json={"items": [SAMPLE_CHUNK]})
     result = invoke(["admin", "resources", "chunks", "r-1"])
     assert result.exit_code == 0
+    assert "ch-1" in result.output
 
 
 def test_resources_chunks_json(invoke, mock_api):
-    mock_api.get("/api/v1/admin/resources/r-1/chunks").respond(200, json={"chunks": [SAMPLE_CHUNK]})
+    mock_api.get("/api/v1/admin/resources/r-1/chunks").respond(200, json={"items": [SAMPLE_CHUNK]})
     result = invoke(["admin", "resources", "chunks", "r-1", "--json"])
     assert result.exit_code == 0
     json.loads(result.output)

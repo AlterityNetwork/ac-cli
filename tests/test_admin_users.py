@@ -5,8 +5,9 @@ import json
 SAMPLE_USER = {
     "id": "u-1",
     "email": "admin@test.com",
-    "full_name": "Admin User",
-    "organization_id": "org-456",
+    "first_name": "Admin",
+    "last_name": "Person",
+    "selected_organization": "org-456",
     "is_superadmin": True,
     "created_at": "2026-01-01T00:00:00Z",
 }
@@ -24,7 +25,7 @@ def test_users_list(invoke, mock_api):
     mock_api.get("/api/v1/admin/users").respond(
         200,
         json={
-            "items": [SAMPLE_USER],
+            "data": [SAMPLE_USER],
             "total": 1,
             "page": 1,
             "page_size": 50,
@@ -33,15 +34,16 @@ def test_users_list(invoke, mock_api):
     result = invoke(["admin", "users", "list"])
     assert result.exit_code == 0
     assert "admin@test.com" in result.output
+    assert "1 total" in result.output
 
 
 def test_users_list_json(invoke, mock_api):
-    payload = {"items": [SAMPLE_USER], "total": 1, "page": 1, "page_size": 50}
+    payload = {"data": [SAMPLE_USER], "total": 1, "page": 1, "page_size": 50}
     mock_api.get("/api/v1/admin/users").respond(200, json=payload)
     result = invoke(["admin", "users", "list", "--json"])
     assert result.exit_code == 0
     parsed = json.loads(result.output)
-    assert parsed["items"][0]["email"] == "admin@test.com"
+    assert parsed["data"][0]["email"] == "admin@test.com"
 
 
 def test_users_get(invoke, mock_api):
@@ -49,6 +51,8 @@ def test_users_get(invoke, mock_api):
     result = invoke(["admin", "users", "get", "u-1"])
     assert result.exit_code == 0
     assert "admin@test.com" in result.output
+    assert "Person" in result.output
+    assert "org-456" in result.output
 
 
 def test_users_get_not_found(invoke, mock_api):
@@ -290,7 +294,7 @@ def test_users_list_query_param(invoke, mock_api):
     route = mock_api.get("/api/v1/admin/users").respond(
         200,
         json={
-            "items": [SAMPLE_USER],
+            "data": [SAMPLE_USER],
             "total": 1,
             "page": 1,
             "page_size": 50,
