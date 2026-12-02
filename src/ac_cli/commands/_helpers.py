@@ -22,6 +22,21 @@ _EXIT_CODES = {401: 4, 402: 6, 403: 4, 404: 3, 409: 5, 422: 2}
 
 _KEY_FLAG = "--idempotency-key"
 
+# The Signals Search input, in the words of the API. Help text of every command
+# that takes a signals.search input or brief shows it, so one edit keeps them
+# the same.
+SIGNALS_INPUT_HELP: Final[str] = (
+    'signals.search input: {"query": "<events to find>", "filters": {"signal_types": [...], '
+    '"recency": "3m", "countries": ["GB"], "industries": [...], "size": ["11-50"]}, '
+    '"companies": [{"name"|"domain"|"linkedin_url": ...}], "target": 10}. '
+    "Only query is required. signal_types: funding_round, acquisition, layoff, "
+    "hired_growth_role, new_marketing_leader, executive_change, product_launch, "
+    "market_expansion, strategic_partnership, rebrand_or_relaunch, paid_campaign_launch, "
+    "new_tech_stack, other (other needs a query of 10 characters or more that names "
+    "the event). recency: 1w, 1m, 3m (default), 6m, 12m. companies: up to 25 to check "
+    "and no others. target: 1 to 25 companies."
+)
+
 # The longest idempotency key a command sends. `ac-python-api` names the same
 # number in `src/shared/idempotency.py`, and every route that reads the header
 # refuses one character more. A smaller number here refuses a key the API
