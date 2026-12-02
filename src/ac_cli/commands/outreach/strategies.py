@@ -58,10 +58,10 @@ _DESCRIPTION_MAX = 1000
 _WAIT_SECONDS = 120
 _POLL_SECONDS = 2.0
 RESEARCH_TOOLS = (
-    "research.fetch_page",
-    "research.search_web",
-    "research.detect_technologies",
-    "research.search_company",
+    "web.fetch_page",
+    "web.search",
+    "web.detect_technologies",
+    "web.search_company",
 )
 
 _LIST_FIELDS = [
