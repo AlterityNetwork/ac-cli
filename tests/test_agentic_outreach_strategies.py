@@ -18,7 +18,7 @@ STRATEGY = {
     "offer_id": OFFER_ID,
     "offer_name": "Free mobile checkout audit",
     "angle": "Open with one checkout bug.",
-    "research_tools": ["research.fetch_page", "research.detect_technologies"],
+    "research_tools": ["web.fetch_page", "web.detect_technologies"],
     "example_messages": ["Hi Ana"],
     "max_research_cents": 40,
     "version": 2,
@@ -85,7 +85,7 @@ class TestStrategies:
         result = invoke(_cmd("get", STRATEGY_ID))
 
         assert result.exit_code == 0, result.output
-        for text in ("Free mobile checkout audit", "research.fetch_page", "Hi Ana"):
+        for text in ("Free mobile checkout audit", "web.fetch_page", "Hi Ana"):
             assert text in result.output
 
     def test_get_json(self, invoke, mock_api):
@@ -115,9 +115,9 @@ class TestStrategies:
                 "--angle",
                 "Open with one bug.",
                 "--tool",
-                "research.fetch_page",
+                "web.fetch_page",
                 "--tool",
-                "research.detect_technologies",
+                "web.detect_technologies",
                 "--example",
                 "Hi Ana",
                 "--max-research-cents",
@@ -131,7 +131,7 @@ class TestStrategies:
             "goal": "Book a call",
             "offer_id": OFFER_ID,
             "angle": "Open with one bug.",
-            "research_tools": ["research.fetch_page", "research.detect_technologies"],
+            "research_tools": ["web.fetch_page", "web.detect_technologies"],
             "example_messages": ["Hi Ana"],
             "max_research_cents": 40,
         }
@@ -383,7 +383,7 @@ TEMPLATE = {
     "name": "New funding",
     "goal": "Book a 20 min intro call",
     "angle": "Their latest funding round.",
-    "research_tools": ["research.search_web", "research.search_company"],
+    "research_tools": ["web.search", "web.search_company"],
 }
 
 
@@ -496,7 +496,7 @@ DRAFT_STRATEGY = {
     "offer_id": OFFER_ID,
     "offer_name": "Free mobile checkout audit",
     "angle": "One problem on their mobile checkout.",
-    "research_tools": ["research.fetch_page", "research.detect_technologies"],
+    "research_tools": ["web.fetch_page", "web.detect_technologies"],
 }
 
 
@@ -539,7 +539,7 @@ class TestStrategyWrite:
         assert poll.call_count == 2
         assert "Shopify founders, checkout audit" in result.output
         assert "Free mobile checkout audit" in result.output
-        assert "research.fetch_page" in result.output
+        assert "web.fetch_page" in result.output
 
     def test_write_wait_json_prints_the_final_state(self, invoke, mock_api):
         mock_api.post(f"{BASE}/strategy-drafts").respond(202, json={"draft_id": DRAFT_ID})
