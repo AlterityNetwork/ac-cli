@@ -411,14 +411,18 @@ def test_patch_sends_only_named_fields_and_opaque_token(invoke, mock_api):
             "--expected-updated-at",
             "opaque-token",
             "--brief",
-            '{"company_criteria":["fintech"]}',
+            '{"query":"UK fintechs that raised a funding round","filters":{"recency":"3m"},"target":10}',
         ]
     )
 
     assert result.exit_code == 0
     assert json.loads(route.calls[0].request.content) == {
         "expected_updated_at": "opaque-token",
-        "brief": {"company_criteria": ["fintech"]},
+        "brief": {
+            "query": "UK fintechs that raised a funding round",
+            "filters": {"recency": "3m"},
+            "target": 10,
+        },
     }
 
 
