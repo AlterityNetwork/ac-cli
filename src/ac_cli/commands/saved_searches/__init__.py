@@ -9,6 +9,7 @@ from rich import print as rprint
 
 from ac_cli.commands._helpers import (
     JSON_OPTION,
+    SIGNALS_INPUT_HELP,
     _api_request,
     checked_header_key,
     refuse_local,
@@ -25,7 +26,7 @@ _SAVED_SEARCHES = "/api/v1/agentic/saved-searches"
 _KEYS = ("signals.search", "people.signals", "people.search", "company.search")
 _KEY_HELP = f"Which definition key saves the brief: {', '.join(_KEYS)}"
 _WATCH_LIST_HELP = (
-    "CRM list of companies to watch, up to 50. Each Run checks every company on "
+    "CRM list of companies to watch, up to 25. Each Run checks every company on "
     "the list and does not discover companies outside the list."
 )
 _SOURCE_LIST_HELP = (
@@ -215,7 +216,7 @@ def saved_searches_create(
     brief: str = typer.Option(
         ...,
         "--brief",
-        help="Brief JSON in the input shape the definition publishes",
+        help=f"Brief JSON in the input shape the definition publishes. {SIGNALS_INPUT_HELP}",
     ),
     watch_list_id: str | None = typer.Option(None, "--watch-list-id", help=_WATCH_LIST_HELP),
     source_list: list[str] | None = typer.Option(None, "--source-list", help=_SOURCE_LIST_HELP),
@@ -304,7 +305,7 @@ def saved_searches_patch(
     brief: str | None = typer.Option(
         None,
         "--brief",
-        help="Full replacement brief JSON",
+        help=f"Full replacement brief JSON. {SIGNALS_INPUT_HELP}",
     ),
     watch_list_id: str | None = typer.Option(None, "--watch-list-id", help=_WATCH_LIST_HELP),
     clear_watch_list_id: bool = typer.Option(
