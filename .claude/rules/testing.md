@@ -6,9 +6,7 @@ paths:
 # Testing
 
 ## Stack
-- **pytest** for test runner
-- **respx** for mocking httpx requests (cleaner than pytest-httpx for sync client)
-- **typer.testing.CliRunner** for invoking CLI commands
+- respx mocks httpx. `typer.testing.CliRunner` invokes commands.
 
 ## Fixtures (in `tests/conftest.py`)
 - `mock_config` — patches `load_config()` to return valid auth config
@@ -29,25 +27,8 @@ paths:
 - **Note on 401 tests**: The httpx client auto-refreshes tokens on 401, triggering a Supabase call. Use 403 instead for auth error tests, or mock the Supabase refresh endpoint. See `test_agent_features.py` for examples.
 
 ## Test File Naming
-- CRM: `test_crm_<group>.py` (e.g. `test_crm_companies.py`)
-- Sequences: `test_sequences_<group>.py` (e.g. `test_sequences_playbooks.py`)
-- Workflows: `test_workflows_<group>.py` (e.g. `test_workflows_runs.py`)
-- Admin: `test_admin_<group>.py` (e.g. `test_admin_users.py`)
-- Other domains: `test_<domain>.py` (e.g. `test_writing_styles.py`, `test_apps.py`, `test_nylas.py`)
-
-## Cross-Cutting Tests
-- `test_agent_features.py` — tests for JSON errors, semantic exit codes, `health --json`, `whoami --json`, `AC_YES` env var
-
-## Running
-```bash
-uv run pytest                              # All tests (coverage floor 90%)
-uv run pytest tests/test_crm_deals.py      # Single CRM test file
-uv run pytest tests/test_sequences_outbox.py   # Single Sequences test file
-uv run pytest tests/test_admin_users.py    # Single Admin test file
-uv run pytest tests/test_workflows_runs.py # Single Workflows test file
-uv run pytest tests/test_agent_features.py # Agent-friendly features
-uv run pytest -k "test_companies"          # By name pattern
-```
+- `test_<domain>_<group>.py` for crm, sequences, workflows and admin (`test_crm_companies.py`). `test_<domain>.py` for single-file domains (`test_apps.py`).
+- `test_agent_features.py` covers JSON errors, exit codes, `health --json`, `whoami --json` and `AC_YES`.
 
 ## Endpoint Audit (CI Gate)
-- The audit rules are in `CLAUDE.md` (Running Checks and Critical Rules). Run `uv run python scripts/audit_endpoints.py --strict` before you merge a change to a router or a new command.
+- Run `uv run python scripts/audit_endpoints.py --strict` before you merge a new command or a router change. Rules: `CLAUDE.md` (Running Checks).

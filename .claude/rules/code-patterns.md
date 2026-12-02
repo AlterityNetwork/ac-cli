@@ -111,7 +111,6 @@ paths:
           print_json(data)
   ```
 - Every command that supports JSON must call `set_json_mode(json_output)` at the start so that `_handle_error()` and `_api_request()` emit JSON errors when `--json` is active
-- Usage: `ac crm companies list --json`, `ac health check --json`, `ac whoami --json`
 
 ## List Commands & Pagination
 - All API list endpoints return a standardized paginated response: `{"data": [...], "total": N, "limit": N, "offset": N, "has_more": bool}`
@@ -120,28 +119,16 @@ paths:
 - Some legacy endpoints (communications list, thread, recipients) still return raw lists — use `isinstance(data, list)` fallback for those: `items = data if isinstance(data, list) else data.get("data", [])`
 - CRM, sequences inbox, and sequences outbox commands all follow the paginated pattern
 
-## Delete Commands
-- Always require `--yes` / `-y` flag or interactive `typer.confirm()` prompt
-- Use `should_skip_confirm(yes)` instead of `if not yes:` — this also checks the `AC_YES` env var
+## Delete Commands and Non-Interactive Mode
+- Every delete needs `--yes` / `-y` or an interactive `typer.confirm()` prompt.
+- Every `typer.confirm()` call site uses `if not should_skip_confirm(yes): typer.confirm(...)`. The helper returns `True` for the `--yes` flag or `AC_YES` set to `1`, `true` or `yes`. Never write `if not yes:`.
 
-## Non-Interactive Mode
-- `should_skip_confirm(yes_flag)` from `_helpers.py` returns `True` if the `--yes` flag is set OR `AC_YES` env var is `1`, `true`, or `yes`
-- All `typer.confirm()` call sites must use this: `if not should_skip_confirm(yes): typer.confirm(...)`
-- This allows agents and scripts to set `AC_YES=1` globally instead of passing `--yes` to every destructive command
-
-## Create Commands
-- Fetch `organization_id` from `/whoami` before creating resources
-- For org-scoped commands (apps), use `_resolve_org_id()` pattern — accept optional `--org-id`, fall back to `/whoami`
-
-## Org-Scoped Commands
-- Commands under `apps` require an org ID — auto-resolved from `/whoami` if `--org-id` is not specified
-- The `_resolve_org_id()` helper in `apps.py` handles this pattern
+## Create and Org-Scoped Commands
+- A create command fetches `organization_id` from `/whoami` first (`_get_org_id()`).
+- `apps` commands take an optional `--org-id` and fall back to `/whoami` through `_resolve_org_id()` in `apps.py`.
 
 ## Workflow Commands
 - All workflow subcommands take `workflow_id` as their first positional argument
 - `runs create` returns 202 (async) — print run ID and status
 - `schedules create` accepts `--cron` and `--timezone` options
 - `schedules toggle` uses `--enabled`/`--disabled` flag pair
-
-## Versioning
-- Always use conventional commit prefixes (`feat:`, `fix:`, `chore:`, etc.) — the auto-bump hook and PyPI publishing depend on this. See `versioning.md` for full details.

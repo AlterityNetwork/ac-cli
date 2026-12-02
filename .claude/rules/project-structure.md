@@ -12,12 +12,12 @@ paths:
 - `src/ac_cli/` — source package
   - `main.py` — entry point, registers all command groups
   - `client.py` — authenticated httpx client from stored config
-  - `config.py` — multi-env config (`~/.agencycore/config.json`), environment constants (`PROD_*`, `STAGING_*`, `DEV_*`), `ENVIRONMENTS` registry, migration from legacy flat format
+  - `config.py` — multi-env config (`~/.agencycore/config.json`), `ENVIRONMENTS` registry, legacy-format migration
   - `formatting.py` — shared output: `print_table`, `print_detail`, `print_json`
   - `commands/_helpers.py` — shared helpers: `_api_request`, `_build_body`, `_get_org_id`, `_handle_error`, `set_json_mode`, `should_skip_confirm`, `_EXIT_CODES`
   - `commands/` — single-file modules (`auth.py`, `env.py`, `apps.py`, …) and package-based domains (`crm/`, `sequences/`, `admin/`, …); `ls src/ac_cli/commands/` lists them
 - `tests/` — one test file per command group, named `test_<domain>_<group>.py`
-- `scripts/` — version, lint and audit scripts. `CLAUDE.md` (Project Layout) lists each one.
+- `scripts/` — version, lint and audit scripts. `CLAUDE.md` (Running Checks) names the checks; `ls scripts/` lists them.
 
 ## Adding a New Command Group
 

@@ -74,42 +74,18 @@ The table documents the branch it is read on.
 
 ## Agent-Friendly Features
 
-The CLI is designed to be consumed by AI agents and scripts:
+- `--json` gives structured errors: `{"error": true, "status_code": ..., "detail": ...}`.
+- Exit codes: `0` success, `1` general, `2` validation, `3` not found, `4` auth or permission, `5` conflict, `6` plan refusal. The map is in `.claude/rules/code-patterns.md` (Error Handling).
+- `AC_YES=1` skips every `typer.confirm()` prompt.
+- `--act-as <user-id>` / `AC_ACT_AS`: superadmin only. Every request adds the `X-Act-As-User` header and the API audit-logs it. It is a global option on `ac` (`main.py`).
 
-- **Structured JSON errors**: When `--json` is active, errors return `{"error": true, "status_code": ..., "detail": ...}` instead of Rich text
-- **Semantic exit codes**: `0` success, `1` general error, `2` validation, `3` not found, `4` auth or permission, `5` conflict, `6` plan refusal. The status-to-code map is in `.claude/rules/code-patterns.md` (Error Handling).
-- **`AC_YES=1` env var**: Skips all `typer.confirm()` prompts for non-interactive use
-- **`--act-as <user-id>` / `AC_ACT_AS` env var**: Superadmin only. Every request adds the `X-Act-As-User` header and the API audit-logs it. It is a global option on `ac` (`main.py`).
-- **`--json` on all groups**: Every group callback calls `set_json_mode()` so errors also respect JSON mode
-
-See `.claude/rules/code-patterns.md` for implementation details.
-
-## Project Layout
-
-```
-src/ac_cli/
-  main.py              → Entry point, registers all command groups
-  client.py            → Authenticated httpx client from stored config
-  config.py            → Multi-env config (~/.agencycore/config.json)
-  formatting.py        → Shared output (print_table, print_detail, print_json)
-  commands/            → Command modules (auth, env, crm/, sequences/, admin/, etc.)
-    _helpers.py        → Shared helpers (_api_request, _build_body, _get_org_id, exit codes)
-tests/                 → One test file per command group (test_<domain>_<group>.py)
-scripts/               → bump.sh (manual version), auto-version-tag.sh (post-commit hook),
-                         lint.sh (ruff lint + format + markup gate),
-                         check_markup.py (no unwrapped value reaches rich markup),
-                         audit_endpoints.py (CLI vs API endpoint diff),
-                         audit_payloads.py (CLI vs API body and query keys),
-                         audit_responses.py (response keys the CLI reads vs the API returns),
-                         sync_api_spec.py (copy the API spec into contracts/)
-```
+Layout and the recipe for a new group: `.claude/rules/project-structure.md`. Other patterns: `.claude/rules/code-patterns.md`.
 
 ## Running Checks
 
 ```bash
 uv run pytest                              # All tests
-uv run pytest tests/test_crm_companies.py  # Single file
-uv run python -m ac_cli.main --help        # Verify CLI loads
+uv run pytest tests/test_crm_companies.py -x  # Single file
 ./scripts/lint.sh                          # Ruff lint + format check
 ./scripts/lint.sh --fix                    # Ruff auto-fix + format
 uv run python scripts/check_markup.py      # No unwrapped value reaches rich markup
@@ -146,43 +122,18 @@ against `contracts/ac-python-api.openapi.json`. The API repo is private and this
 repo holds no token for it, so the spec travels as a file: after an API route or
 model change merges, run `scripts/sync_api_spec.py` and commit the copy.
 
-## TDD Workflow
+## TDD
 
-For `feat:` and `fix:` changes, write tests first. See parent `agencycore/.claude/rules/tdd.md`.
-
-**Single test run:** `uv run pytest tests/test_<domain>_<group>.py -x`
-
-**Watch mode:** `uv run ptw -- -x -q`
-
-Every new command needs tests for: happy path, `--json` flag, error codes, and `--yes` on deletes.
+Write tests first for `feat:` and `fix:` (parent `tdd.md`). A new command needs the tests in `.claude/rules/testing.md`. Watch mode: `uv run ptw -- -x -q`.
 
 ## Critical Rules
 
-- **Never hardcode a version** — managed by hatch-vcs from git tags. See `.claude/rules/versioning.md`.
-- **Always use conventional commit prefixes** (`feat:`, `fix:`, `chore:`, etc.) — auto-bump and PyPI publishing depend on this.
-- **Credentials in `~/.agencycore/config.json`** (file mode 0600) — never commit.
-- **Dependencies**: use `uv add <pkg>` / `uv add --dev <pkg>`. Both `pyproject.toml` and `uv.lock` must stay in sync.
-- **API↔CLI parity**: every `ac-python-api` route change (new/removed/renamed/method/schema) must land alongside the matching CLI update in the same branch. Run `uv run python scripts/audit_endpoints.py --strict` against a live API; it must report `CLI-ONLY: 0` and `METHOD-DIFF: 0`. Review each API-ONLY entry: implement the CLI command, or add it to `OUT_OF_SCOPE`. API-ONLY entries are reported and do not fail the run. New path-prefix constants must be added to `PATH_CONSTANTS` in that script. Intentionally CLI-omitted endpoints (webhooks, SSE streams, frontend-only) go in `OUT_OF_SCOPE` in the same script. Also propagate user-facing changes to `../ac-cli-plugin`.
+- Never hardcode a version. hatch-vcs derives it from git tags (`.claude/rules/versioning.md`).
+- Use conventional commit prefixes. Auto-bump and PyPI publishing depend on them.
+- Credentials live in `~/.agencycore/config.json` (mode 0600). Never commit them.
+- Add dependencies with `uv add <pkg>` / `uv add --dev <pkg>` so `pyproject.toml` and `uv.lock` stay in sync.
+- API↔CLI parity: follow the parent `api-cli-parity.md`. `audit_endpoints.py --strict` must report `CLI-ONLY: 0` and `METHOD-DIFF: 0`. Each API-ONLY entry gets a CLI command or an `OUT_OF_SCOPE` entry (with a comment).
 
 ## API Domains Not Exposed in CLI
 
-The following API domains are intentionally not covered by the CLI:
-
-- `/test` — dev-only email simulation endpoints
-- `/admin/demo/*-stream`, `/organizations/scrape-website-stream`,
-  `/sequences/sequences/{id}/step-stats/stream`,
-  `/workflows/{id}/runs/{id}/events`, `/resources/{id}/stream` — SSE streaming
-- `/webhook`, `/nylas/webhook`, `/messaging/whatsapp/webhook`,
-  `/messaging/slack/events` — server-side webhook handlers
-- `/nylas/oauth/callback`, `/email/unsubscribe`, `/nylas/email/unsubscribe` —
-  public/browser endpoints
-- `/nylas/demo/*` — demo-only email simulation
-- `/organizations/*` (non-admin), `/profiles` (admin list), `/sequences/outputs` —
-  not surfaced via CLI today; admin equivalents exist under `ac admin orgs`
-- `/orgs/{id}/activity-events` — frontend-only activity logger
-- `/battlecards/*`, `/playbooks/*` mounted bare are duplicates of the
-  `/sequences/*` variants — CLI uses the canonical path
-
-The full list lives in `OUT_OF_SCOPE` inside `scripts/audit_endpoints.py`;
-update that set when intentionally adding a new API endpoint that the CLI
-shouldn't call.
+`OUT_OF_SCOPE` in `scripts/audit_endpoints.py` lists them: dev-only `/test` and `/nylas/demo/*`, SSE streams, webhook handlers, public or browser endpoints, frontend-only loggers, and bare `/battlecards/*` and `/playbooks/*` duplicates. Update that set when you add an endpoint the CLI must not call.
