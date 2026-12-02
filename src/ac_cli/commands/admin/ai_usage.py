@@ -328,15 +328,15 @@ def ai_usage_details(
         print_json(data)
         return
 
-    items = data if isinstance(data, list) else data.get("items", [])
+    items = data.get("items", [])
     print_table(
         items,
         [
             ("id", "ID"),
             ("model_id", "Model"),
-            ("user_email", "User"),
+            ("user_id", "User"),
             ("workflow_id", "Workflow"),
-            ("tokens", "Tokens"),
+            ("total_tokens", "Tokens"),
             ("cost", "Cost"),
             ("created_at", "Created"),
         ],

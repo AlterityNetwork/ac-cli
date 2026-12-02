@@ -30,10 +30,9 @@ def resources_list(
         print_json(data)
         return
 
-    items = data.get("data", data) if isinstance(data, dict) else data
     print_table(
-        items if isinstance(items, list) else [items],
-        [("id", "ID"), ("name", "Name"), ("status", "Status"), ("type", "Type")],
+        data.get("items", []),
+        [("id", "ID"), ("source_name", "Name"), ("status", "Status"), ("file_type", "Type")],
         title="Resources",
     )
 
@@ -57,10 +56,10 @@ def resources_get(
         data,
         [
             ("id", "ID"),
-            ("name", "Name"),
+            ("source_name", "Name"),
             ("status", "Status"),
-            ("type", "Type"),
-            ("created_at", "Created"),
+            ("file_type", "Type"),
+            ("date_added", "Created"),
         ],
     )
 
@@ -85,7 +84,10 @@ def resources_upload(
         print_json(data)
     else:
         rprint(
-            styled("[green]Uploaded resource:[/green] {}", data.get("name", data.get("id", data)))
+            styled(
+                "[green]Uploaded resource:[/green] {}",
+                data.get("source_name", data.get("id", data)),
+            )
         )
 
 
@@ -104,9 +106,10 @@ def resources_chunks(
         print_json(data)
         return
 
-    items = data if isinstance(data, list) else data.get("chunks", [])
     print_table(
-        items, [("id", "ID"), ("index", "Index"), ("token_count", "Tokens")], title="Chunks"
+        data.get("items", []),
+        [("id", "ID"), ("chunk_index", "Index"), ("created_at", "Created")],
+        title="Chunks",
     )
 
 

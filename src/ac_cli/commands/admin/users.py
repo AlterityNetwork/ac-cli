@@ -54,7 +54,7 @@ def users_list(
         return
 
     print_table(
-        data.get("items", []),
+        data.get("data", []),
         [
             ("email", "Email"),
             ("id", "ID"),
@@ -83,8 +83,9 @@ def users_get(
         [
             ("id", "ID"),
             ("email", "Email"),
-            ("full_name", "Full Name"),
-            ("organization_id", "Organization ID"),
+            ("first_name", "First Name"),
+            ("last_name", "Last Name"),
+            ("selected_organization", "Organization ID"),
             ("is_superadmin", "Superadmin"),
             ("created_at", "Created"),
         ],

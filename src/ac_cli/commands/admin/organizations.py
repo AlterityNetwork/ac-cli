@@ -238,9 +238,9 @@ def organizations_members(
         return
 
     print_table(
-        data.get("data", []),
+        data.get("members", []),
         [
-            ("user_id", "User ID"),
+            ("profile_id", "User ID"),
             ("email", "Email"),
             ("role", "Role"),
         ],

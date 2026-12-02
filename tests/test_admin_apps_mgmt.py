@@ -2,22 +2,28 @@
 
 import json
 
-SAMPLE_APP = {"id": "app-1", "name": "Email Finder", "slug": "email-finder", "status": "active"}
+SAMPLE_APP = {
+    "id": "app-1",
+    "name": "Email Finder",
+    "display_name": "Email Finder",
+    "slug": "email-finder",
+    "status": "active",
+}
 
 
 def test_apps_list(invoke, mock_api):
-    mock_api.get("/api/v1/admin/apps").respond(200, json=[SAMPLE_APP])
+    mock_api.get("/api/v1/admin/apps").respond(200, json={"items": [SAMPLE_APP]})
     result = invoke(["admin", "apps", "list"])
     assert result.exit_code == 0
     assert "Email Finder" in result.output
 
 
 def test_apps_list_json(invoke, mock_api):
-    mock_api.get("/api/v1/admin/apps").respond(200, json=[SAMPLE_APP])
+    mock_api.get("/api/v1/admin/apps").respond(200, json={"items": [SAMPLE_APP]})
     result = invoke(["admin", "apps", "list", "--json"])
     assert result.exit_code == 0
     parsed = json.loads(result.output)
-    assert isinstance(parsed, list)
+    assert parsed["items"][0]["slug"] == "email-finder"
 
 
 def test_apps_update(invoke, mock_api):
