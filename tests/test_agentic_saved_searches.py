@@ -28,9 +28,9 @@ SCHEDULE = {"cron": "0 9 * * 1", "timezone": "Europe/London"}
 #: A list item also carries the schedule an enabled trigger gives the search.
 LIST_ITEM = {**SUMMARY, "schedule": SCHEDULE}
 BRIEF = {
-    "icp": "UK fintech",
-    "region": "UK",
-    "persona": {"titles": ["CTO", "CEO"], "country_codes": ["GB"]},
+    "query": "UK fintech hiring a head of RevOps",
+    "filters": {"signal_types": ["hired_growth_role"], "recency": "3m", "countries": ["GB"]},
+    "target": 10,
 }
 DETAIL = {**SUMMARY, "brief": BRIEF}
 RUN = {
@@ -88,7 +88,7 @@ def test_create_sends_name_and_full_brief(invoke, mock_api):
         "brief": BRIEF,
     }
     assert "UK fintech" in result.output
-    assert "region" in result.output
+    assert "recency" in result.output
 
 
 def test_create_json_keeps_the_detail(invoke, mock_api):
@@ -265,7 +265,7 @@ def test_get_prints_detail_and_full_brief(invoke, mock_api):
 
     assert result.exit_code == 0
     assert "UK fintech" in result.output
-    assert "region" in result.output
+    assert "recency" in result.output
 
 
 @pytest.mark.parametrize(("schedule", "cell"), [(SCHEDULE, "09**1Europe/London"), (None, "")])
@@ -787,7 +787,7 @@ def test_patch_sends_a_replacement_brief(invoke, mock_api):
 
 
 LIST_ID = "55555555-5555-4555-8555-555555555555"
-WATCH_BRIEF = {"icp": "Any recent sales signal at the company"}
+WATCH_BRIEF = {"query": "Any recent sales signal at the company"}
 WATCH_DETAIL = {**DETAIL, "brief": WATCH_BRIEF, "watch_list_id": LIST_ID}
 
 
@@ -822,7 +822,7 @@ def test_create_sends_the_watch_list_id(invoke, mock_api):
 def test_the_watch_list_help_says_each_run_checks_the_whole_list():
     from ac_cli.commands.saved_searches import _WATCH_LIST_HELP
 
-    assert "up to 50" in _WATCH_LIST_HELP
+    assert "up to 25" in _WATCH_LIST_HELP
     assert "Each Run checks every company on the list" in _WATCH_LIST_HELP
     assert "rotation" not in _WATCH_LIST_HELP
 
@@ -833,7 +833,7 @@ def test_create_reports_a_list_too_large_to_watch(invoke, mock_api):
         json={
             "detail": {
                 "code": "watch_list_too_large",
-                "message": "The CRM list holds 57 companies. A saved search watches at most 50.",
+                "message": "The CRM list holds 31 companies. A saved search watches at most 25.",
             }
         },
     )
@@ -855,7 +855,22 @@ def test_create_reports_a_list_too_large_to_watch(invoke, mock_api):
     )
 
     assert result.exit_code == 2
-    assert "watch_list_too_large" in result.output
+    assert "watches at most 25" in result.output
+    assert "(watch_list_too_large)" in result.output
+
+
+def test_start_reports_a_watch_list_refusal_as_message_and_code(invoke, mock_api):
+    mock_api.post(f"{BASE}/{SEARCH_ID}/runs").respond(
+        422,
+        json={
+            "detail": {"code": "watch_list_empty", "message": "The watch list holds no company."}
+        },
+    )
+
+    result = invoke(["agentic", "saved-searches", "start", SEARCH_ID, "--idempotency-key", "k1"])
+
+    assert result.exit_code == 2
+    assert "The watch list holds no company. (watch_list_empty)" in result.output
 
 
 def test_patch_sends_the_watch_list_id(invoke, mock_api):
@@ -1083,3 +1098,34 @@ def test_the_source_help_says_what_the_api_refuses_today():
     assert "one CRM list kept in sync" in _SOURCE_LIST_HELP
     for text in (_FIXED_LIST_HELP, _SOURCES_HELP):
         assert "The API refuses this today" in text
+
+
+_SIGNAL_TYPES = (
+    "funding_round acquisition layoff hired_growth_role new_marketing_leader "
+    "executive_change product_launch market_expansion strategic_partnership "
+    "rebrand_or_relaunch paid_campaign_launch new_tech_stack other"
+).split()
+
+
+def test_the_signals_brief_help_lists_every_type_and_recency():
+    from ac_cli.commands._helpers import SIGNALS_INPUT_HELP
+
+    for word in (*_SIGNAL_TYPES, "1w", "1m", "3m", "6m", "12m", "query", "target"):
+        assert word in SIGNALS_INPUT_HELP
+    for gone in ("source", "persona", "baseline_run_id", "icp", "natural_language_query"):
+        assert gone not in SIGNALS_INPUT_HELP
+
+
+def _squeezed(text: str) -> str:
+    return "".join(ch for ch in text if ch.isalnum() or ch in "_.")
+
+
+def test_help_of_create_patch_and_start_carries_the_signals_input(invoke):
+    for command in (
+        ["agentic", "saved-searches", "create"],
+        ["agentic", "saved-searches", "patch"],
+        ["agentic", "runs", "start"],
+    ):
+        result = invoke([*command, "--help"])
+        assert "new_tech_stack" in _squeezed(result.output), command
+        assert "signals.search" in _squeezed(result.output), command

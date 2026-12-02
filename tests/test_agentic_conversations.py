@@ -412,7 +412,7 @@ def test_send_refuses_a_row_that_is_no_kind_and_id(invoke, mock_api, value):
 
 # --- draft conversations ---------------------------------------------------
 
-_DRAFT = {"definition_key": "signals.search", "input": {"source": "discovery"}}
+_DRAFT = {"definition_key": "signals.search", "input": {"query": "UK fintech funding"}}
 
 
 def test_create_opens_a_draft_conversation(invoke, mock_api):

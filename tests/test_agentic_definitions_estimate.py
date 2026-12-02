@@ -63,10 +63,10 @@ def test_a_saved_search_and_a_schedule_are_sent(invoke, mock_api):
 def test_an_input_is_sent_as_an_object(invoke, mock_api):
     route = mock_api.post(PATH).respond(200, json={**ESTIMATE, "units": 0})
 
-    result = invoke(_estimate("--input", '{"source":"discovery"}'))
+    result = invoke(_estimate("--input", '{"query":"UK fintech funding"}'))
 
     assert result.exit_code == 0, result.output
-    assert json.loads(route.calls[0].request.content) == {"input": {"source": "discovery"}}
+    assert json.loads(route.calls[0].request.content) == {"input": {"query": "UK fintech funding"}}
 
 
 def test_the_human_output_names_the_price_and_the_cover(invoke, mock_api):
