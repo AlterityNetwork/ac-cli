@@ -26,15 +26,13 @@ _KEY_FLAG = "--idempotency-key"
 # that takes a signals.search input or brief shows it, so one edit keeps them
 # the same.
 SIGNALS_INPUT_HELP: Final[str] = (
-    'signals.search input: {"query": "<events to find>", "filters": {"signal_types": [...], '
-    '"recency": "3m", "countries": ["GB"], "industries": [...], "size": ["11-50"]}, '
-    '"companies": [{"name"|"domain"|"linkedin_url": ...}], "target": 10}. '
-    "Only query is required. signal_types: funding_round, acquisition, layoff, "
-    "hired_growth_role, new_marketing_leader, executive_change, product_launch, "
-    "market_expansion, strategic_partnership, rebrand_or_relaunch, paid_campaign_launch, "
-    "new_tech_stack, other (other needs a query of 10 characters or more that names "
-    "the event). recency: 1w, 1m, 3m (default), 6m, 12m. companies: up to 25 to check "
-    "and no others. target: 1 to 25 companies."
+    'signals.search input: {"query": "<what to find>", "about": "auto", "recency": "3m", '
+    '"watch": [{"name"|"domain"|"linkedin_url": ...}]}. '
+    "Only query is required, 1 to 2000 characters; put the signal types, country, "
+    "industry, size and persona in its text. about: auto (default), company, person. "
+    "recency: 1w, 1m, 3m (default), 6m, 12m. watch: the subjects to check and no "
+    "others, each with at least one key, up to 25 for a company search and 10 for a "
+    "person search."
 )
 
 # The longest idempotency key a command sends. `ac-python-api` names the same
