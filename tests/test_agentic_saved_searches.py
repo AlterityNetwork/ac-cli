@@ -29,8 +29,9 @@ SCHEDULE = {"cron": "0 9 * * 1", "timezone": "Europe/London"}
 LIST_ITEM = {**SUMMARY, "schedule": SCHEDULE}
 BRIEF = {
     "query": "UK fintech hiring a head of RevOps",
-    "filters": {"signal_types": ["hired_growth_role"], "recency": "3m", "countries": ["GB"]},
-    "target": 10,
+    "about": "company",
+    "recency": "3m",
+    "watch": [{"domain": "acme.test"}],
 }
 DETAIL = {**SUMMARY, "brief": BRIEF}
 RUN = {
@@ -411,7 +412,7 @@ def test_patch_sends_only_named_fields_and_opaque_token(invoke, mock_api):
             "--expected-updated-at",
             "opaque-token",
             "--brief",
-            '{"query":"UK fintechs that raised a funding round","filters":{"recency":"3m"},"target":10}',
+            '{"query":"UK fintechs that raised a funding round","about":"auto","recency":"3m"}',
         ]
     )
 
@@ -420,8 +421,8 @@ def test_patch_sends_only_named_fields_and_opaque_token(invoke, mock_api):
         "expected_updated_at": "opaque-token",
         "brief": {
             "query": "UK fintechs that raised a funding round",
-            "filters": {"recency": "3m"},
-            "target": 10,
+            "about": "auto",
+            "recency": "3m",
         },
     }
 
@@ -1104,19 +1105,29 @@ def test_the_source_help_says_what_the_api_refuses_today():
         assert "The API refuses this today" in text
 
 
-_SIGNAL_TYPES = (
-    "funding_round acquisition layoff hired_growth_role new_marketing_leader "
-    "executive_change product_launch market_expansion strategic_partnership "
-    "rebrand_or_relaunch paid_campaign_launch new_tech_stack other"
-).split()
-
-
-def test_the_signals_brief_help_lists_every_type_and_recency():
+def test_the_signals_brief_help_shows_the_one_input_shape():
     from ac_cli.commands._helpers import SIGNALS_INPUT_HELP
 
-    for word in (*_SIGNAL_TYPES, "1w", "1m", "3m", "6m", "12m", "query", "target"):
+    for word in (
+        "query",
+        "about",
+        "auto",
+        "company",
+        "person",
+        "recency",
+        "1w",
+        "1m",
+        "3m",
+        "6m",
+        "12m",
+        "watch",
+        "linkedin_url",
+        "25",
+        "10",
+        "2000",
+    ):
         assert word in SIGNALS_INPUT_HELP
-    for gone in ("source", "persona", "baseline_run_id", "icp", "natural_language_query"):
+    for gone in ("filters", "target", "signal_types", "24m", "companies", "countries"):
         assert gone not in SIGNALS_INPUT_HELP
 
 
@@ -1131,5 +1142,6 @@ def test_help_of_create_patch_and_start_carries_the_signals_input(invoke):
         ["agentic", "runs", "start"],
     ):
         result = invoke([*command, "--help"])
-        assert "new_tech_stack" in _squeezed(result.output), command
+        for word in ("about", "recency", "watch", "linkedin_url"):
+            assert word in _squeezed(result.output), command
         assert "signals.search" in _squeezed(result.output), command
