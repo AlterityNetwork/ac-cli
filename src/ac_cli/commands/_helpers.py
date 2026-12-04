@@ -35,6 +35,16 @@ SIGNALS_INPUT_HELP: Final[str] = (
     "person search."
 )
 
+# The Company Search input, in the words of the API. `ac-python-api` caps the domains at
+# the Exa limit for `excludeDomains`.
+COMPANY_INPUT_HELP: Final[str] = (
+    'company.search input: {"natural_language_query": "<what to find>", '
+    '"filters": {"country_codes": ["DE"], "exclude": {"crm_companies": true, '
+    '"domains": ["acme.com"]}}, "target_count": 25}. '
+    "Give a description, a filter or both. exclude leaves out the companies that "
+    "you already hold in the CRM (crm_companies) and the listed domains, up to 1200."
+)
+
 # The longest idempotency key a command sends. `ac-python-api` names the same
 # number in `src/shared/idempotency.py`, and every route that reads the header
 # refuses one character more. A smaller number here refuses a key the API

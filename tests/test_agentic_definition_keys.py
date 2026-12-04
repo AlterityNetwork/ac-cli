@@ -47,6 +47,29 @@ def test_runs_start_by_key_posts_the_key_and_the_delivery_key(invoke, mock_api):
     assert request.headers["Idempotency-Key"] == "d-1"
 
 
+def test_runs_start_by_key_sends_the_company_search_exclude_filter_unchanged(invoke, mock_api):
+    route = mock_api.post(RUNS).respond(200, json={**SAMPLE_RUN, "outcome": "started"})
+    value = {
+        "natural_language_query": "fintech",
+        "filters": {"exclude": {"crm_companies": True, "domains": ["acme.com"]}},
+    }
+
+    result = invoke(
+        ["agentic", "runs", "start", "--key", "company.search", "--input", json.dumps(value),
+         "--json"]
+    )  # fmt: skip
+
+    assert result.exit_code == 0, result.output
+    assert json.loads(route.calls[0].request.content)["input"] == value
+
+
+def test_the_input_help_names_the_company_search_exclude_filter():
+    from ac_cli.commands._helpers import COMPANY_INPUT_HELP
+
+    for word in ("company.search", "exclude", "crm_companies", "domains", "1200"):
+        assert word in COMPANY_INPUT_HELP
+
+
 def test_runs_start_by_key_mints_a_delivery_key_when_none_is_given(invoke, mock_api):
     route = mock_api.post(RUNS).respond(200, json={**SAMPLE_RUN, "outcome": "started"})
 
