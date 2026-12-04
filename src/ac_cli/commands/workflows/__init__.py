@@ -1,4 +1,4 @@
-"""Workflow commands: runs, schedules, presets, csv-parse, csv-parse-people."""
+"""Workflow commands: runs, presets, csv-parse, csv-parse-people."""
 
 from __future__ import annotations
 
@@ -151,10 +151,8 @@ from ac_cli.commands.workflows.presets import presets_app  # noqa: E402
 from ac_cli.commands.workflows.run_companies import run_companies_app  # noqa: E402
 from ac_cli.commands.workflows.run_people import run_people_app  # noqa: E402
 from ac_cli.commands.workflows.runs import runs_app  # noqa: E402
-from ac_cli.commands.workflows.schedules import schedules_app  # noqa: E402
 
 app.add_typer(runs_app, name="runs")
-app.add_typer(schedules_app, name="schedules")
 app.add_typer(presets_app, name="presets")
 app.add_typer(run_companies_app, name="run-companies")
 app.add_typer(run_people_app, name="run-people")
