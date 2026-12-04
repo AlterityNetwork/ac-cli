@@ -679,13 +679,13 @@ def runs_progress(
             ],
             title="Signals found",
         )
-    if not steps:
-        print_table(
-            data.get("stages", []),
-            [("name", "Stage"), ("status", "Status"), ("updated_at", "Updated")],
-            title="Search progress",
-        )
-
+    if steps:
+        return
+    print_table(
+        data.get("stages", []),
+        [("name", "Stage"), ("status", "Status"), ("updated_at", "Updated")],
+        title="Search progress",
+    )
     for stage in data.get("stages", []):
         if stage.get("activity"):
             print_table(
