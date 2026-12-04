@@ -411,13 +411,13 @@ def test_runs_list_filters_on_several_capabilities(invoke, mock_api):
             "--key",
             "signals.search",
             "--key",
-            "people.signals",
+            "people.search",
         ]
     )
 
     assert route.calls[0].request.url.params.get_list("definition_key") == [
         "signals.search",
-        "people.signals",
+        "people.search",
     ]
 
 
@@ -434,12 +434,12 @@ def test_runs_list_next_page_hint_repeats_each_capability(invoke, mock_api):
             "--key",
             "signals.search",
             "--key",
-            "people.signals",
+            "people.search",
         ]
     )
 
     assert result.exit_code == 0
-    assert "--key signals.search --key people.signals" in result.output
+    assert "--key signals.search --key people.search" in result.output
 
 
 def test_runs_list_sends_no_capability_by_default(invoke, mock_api):

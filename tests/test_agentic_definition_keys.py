@@ -134,10 +134,10 @@ def test_runs_list_filters_on_the_definition_key_and_repeats(invoke, mock_api):
     route = mock_api.get(RUNS).respond(200, json={"items": [], "next_cursor": None})
 
     result = invoke(
-        ["agentic", "runs", "list", "--key", "signals.search", "--key", "people.signals", "--json"]
+        ["agentic", "runs", "list", "--key", "signals.search", "--key", "people.search", "--json"]
     )
 
     assert result.exit_code == 0, result.output
     params = route.calls[0].request.url.params
-    assert params.get_list("definition_key") == ["signals.search", "people.signals"]
+    assert params.get_list("definition_key") == ["signals.search", "people.search"]
     assert "capability_id" not in params

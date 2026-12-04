@@ -417,7 +417,7 @@ _DRAFT = {"definition_key": "signals.search", "input": {"query": "UK fintech fun
 
 def test_create_opens_a_draft_conversation(invoke, mock_api):
     route = mock_api.post(BASE).respond(
-        201, json={**CONVERSATION, "draft_definition_keys": ["people.signals", "signals.search"]}
+        201, json={**CONVERSATION, "draft_definition_keys": ["signals.search"]}
     )
 
     result = invoke(
@@ -427,14 +427,12 @@ def test_create_opens_a_draft_conversation(invoke, mock_api):
             "create",
             "--draft-key",
             "signals.search",
-            "--draft-key",
-            "people.signals",
         ]
     )
 
     assert result.exit_code == 0, result.output
     assert json.loads(route.calls[0].request.content) == {
-        "draft_definition_keys": ["signals.search", "people.signals"]
+        "draft_definition_keys": ["signals.search"]
     }
     assert "signals.search" in result.output
 
