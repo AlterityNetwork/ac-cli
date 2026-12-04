@@ -1801,6 +1801,112 @@ def test_runs_progress(invoke, mock_api, json_output):
         assert json.loads(result.output) == data
 
 
+SIGNALS_PROGRESS = {
+    "run_id": SAMPLE_RUN["id"],
+    "status": "running",
+    "stages": [],
+    "steps": [
+        {
+            "key": "find_signals",
+            "label": "Find signals",
+            "status": "completed",
+            "percent": 100,
+            "activity": None,
+        },
+        {
+            "key": "enrich_companies",
+            "label": "Enrich companies",
+            "status": "running",
+            "percent": 50,
+            "activity": "Looking up Acme",
+        },
+    ],
+    "rows": [
+        {
+            "id": "r1",
+            "company": {"name": "Acme", "domain": "acme.com", "logo_url": None},
+            "signal": {
+                "type": "funding",
+                "summary": "Acme raised a Series A",
+                "source_url": None,
+                "date": "2026-11-01",
+            },
+            "enrichment": {
+                "state": "done",
+                "industry": "Fintech",
+                "location": "London",
+                "employees": 40,
+                "error": None,
+            },
+            "people": {
+                "state": "done",
+                "items": [{"id": "p1", "name": "Ada Lovelace", "title": "CEO", "avatar_url": None}],
+                "error": None,
+            },
+        },
+        {
+            "id": "r2",
+            "company": {"name": "Ghost", "domain": "ghost.io", "logo_url": None},
+            "signal": {
+                "type": "hiring",
+                "summary": "Ghost is hiring",
+                "source_url": None,
+                "date": "2026-11-02",
+            },
+            "enrichment": {
+                "state": "failed",
+                "industry": None,
+                "location": None,
+                "employees": None,
+                "error": "no website found",
+            },
+            "people": {"state": "pending", "items": [], "error": None},
+        },
+    ],
+}
+
+
+def test_runs_progress_renders_signals_steps_and_rows(invoke, mock_api):
+    mock_api.get(f"/api/v1/agentic/runs/{SAMPLE_RUN['id']}/progress").respond(
+        200, json=SIGNALS_PROGRESS
+    )
+    result = invoke(["agentic", "runs", "progress", SAMPLE_RUN["id"]])
+    assert result.exit_code == 0
+    out = " ".join(result.output.split())
+    assert "Enrich companies" in out
+    assert "50%" in out
+    assert "Looking" in out
+    assert "Series" in out
+    assert "2026-11-01" in out
+    assert "Ada Lovelace" in out
+    assert "Not found" in out
+    assert "website" in out
+
+
+def test_runs_progress_json_passes_signals_fields_through(invoke, mock_api):
+    mock_api.get(f"/api/v1/agentic/runs/{SAMPLE_RUN['id']}/progress").respond(
+        200, json=SIGNALS_PROGRESS
+    )
+    result = invoke(["agentic", "runs", "progress", SAMPLE_RUN["id"], "--json"])
+    assert json.loads(result.output) == SIGNALS_PROGRESS
+
+
+def test_runs_progress_without_steps_prints_no_signals_tables(invoke, mock_api):
+    mock_api.get(f"/api/v1/agentic/runs/{SAMPLE_RUN['id']}/progress").respond(
+        200,
+        json={
+            "run_id": SAMPLE_RUN["id"],
+            "status": "running",
+            "stages": [],
+            "steps": None,
+            "rows": None,
+        },
+    )
+    result = invoke(["agentic", "runs", "progress", SAMPLE_RUN["id"]])
+    assert result.exit_code == 0
+    assert "Signals found" not in result.output
+
+
 @pytest.mark.parametrize("status,exit_code", [(404, 3), (403, 4), (422, 2)])
 def test_runs_progress_errors(invoke, mock_api, status, exit_code):
     mock_api.get(f"/api/v1/agentic/runs/{SAMPLE_RUN['id']}/progress").respond(
