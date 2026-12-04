@@ -375,6 +375,200 @@ def test_schedule_clear_confirms_then_deletes(invoke, mock_api):
     assert route.called
 
 
+PAUSE = {"reason": "inactivity", "since": "2026-11-20T06:00:00Z"}
+PAUSED_SCHEDULE = {**SCHEDULE, "paused": PAUSE}
+OTHER_ID = "77777777-7777-4777-8777-777777777777"
+PAUSED_ITEM = {
+    "id": SEARCH_ID,
+    "name": "UK fintech",
+    "capability_id": SIGNALS,
+    "paused_at": "2026-11-20T06:00:00Z",
+}
+PAUSED_PAGE = {"paused_since": "2026-11-20T06:00:00Z", "searches": [PAUSED_ITEM]}
+RESUME_ANSWER = {
+    "resumed": [{"id": SEARCH_ID, "name": "UK fintech", "capability_id": SIGNALS}],
+    "not_resumed": [
+        {
+            "id": OTHER_ID,
+            "name": "",
+            "capability_id": "",
+            "reason": "This search no longer exists.",
+        }
+    ],
+}
+LAPSED = {
+    "error": "Plan Limit",
+    "message": "Your subscription has ended, so schedules cannot start.",
+    "type": "entitlement",
+    "code": "subscription_lapsed",
+    "context": {
+        "code": "subscription_lapsed",
+        "message": "Your subscription has ended, so schedules cannot start.",
+        "remedy": "Choose a plan in Settings > Billing.",
+    },
+}
+
+
+def test_schedule_get_shows_a_pause_and_its_date(invoke, mock_api):
+    mock_api.get(f"{BASE}/{SEARCH_ID}/schedule").respond(200, json={"schedule": PAUSED_SCHEDULE})
+
+    result = invoke(["agentic", "saved-searches", "schedule", "get", SEARCH_ID])
+
+    assert result.exit_code == 0
+    assert "0 9 * * 1" in result.output
+    assert "Paused since 2026-11-20: no recent activity in the organization." in result.output
+    assert "schedule resume" in result.output
+
+
+def test_schedule_get_shows_no_pause_for_a_running_schedule(invoke, mock_api):
+    mock_api.get(f"{BASE}/{SEARCH_ID}/schedule").respond(
+        200, json={"schedule": {**SCHEDULE, "paused": None}}
+    )
+
+    result = invoke(["agentic", "saved-searches", "schedule", "get", SEARCH_ID])
+
+    assert result.exit_code == 0
+    assert "Paused" not in result.output
+
+
+def test_schedule_get_json_keeps_the_pause(invoke, mock_api):
+    mock_api.get(f"{BASE}/{SEARCH_ID}/schedule").respond(200, json={"schedule": PAUSED_SCHEDULE})
+
+    result = invoke(["agentic", "saved-searches", "schedule", "get", SEARCH_ID, "--json"])
+
+    assert json.loads(result.output) == {"schedule": PAUSED_SCHEDULE}
+
+
+def test_list_marks_a_paused_schedule(invoke, mock_api, table_column):
+    item = {**SUMMARY, "schedule": PAUSED_SCHEDULE}
+    mock_api.get(BASE).respond(200, json={"items": [item], "next_cursor": None})
+
+    result = invoke(["agentic", "saved-searches", "list", "--key", SIGNALS])
+
+    assert result.exit_code == 0
+    assert table_column(result.output, 2).replace(" ", "") == "09**1Europe/London(paused)"
+
+
+def test_list_json_keeps_the_pause(invoke, mock_api):
+    page = {"items": [{**SUMMARY, "schedule": PAUSED_SCHEDULE}], "next_cursor": None}
+    mock_api.get(BASE).respond(200, json=page)
+
+    result = invoke(["agentic", "saved-searches", "list", "--key", SIGNALS, "--json"])
+
+    assert json.loads(result.output) == page
+
+
+def test_schedule_paused_lists_the_paused_searches(invoke, mock_api, table_column):
+    mock_api.get(f"{BASE}/schedules/paused").respond(200, json=PAUSED_PAGE)
+
+    result = invoke(["agentic", "saved-searches", "schedule", "paused"])
+
+    assert result.exit_code == 0
+    assert "Paused since:" in result.output
+    assert "2026-11-20" in result.output
+    assert table_column(result.output, 0) == SEARCH_ID
+    assert table_column(result.output, 1) == "UK fintech"
+    assert "schedule resume" in result.output
+
+
+def test_schedule_paused_says_when_nothing_is_paused(invoke, mock_api):
+    mock_api.get(f"{BASE}/schedules/paused").respond(
+        200, json={"paused_since": None, "searches": []}
+    )
+
+    result = invoke(["agentic", "saved-searches", "schedule", "paused"])
+
+    assert result.exit_code == 0
+    assert "No scheduled search is paused." in result.output
+
+
+def test_schedule_paused_json_keeps_the_answer(invoke, mock_api):
+    mock_api.get(f"{BASE}/schedules/paused").respond(200, json=PAUSED_PAGE)
+
+    result = invoke(["agentic", "saved-searches", "schedule", "paused", "--json"])
+
+    assert json.loads(result.output) == PAUSED_PAGE
+
+
+def test_schedule_paused_maps_a_refusal_to_its_exit_code(invoke, mock_api):
+    mock_api.get(f"{BASE}/schedules/paused").respond(403, json={"detail": "Forbidden"})
+
+    result = invoke(["agentic", "saved-searches", "schedule", "paused"])
+
+    assert result.exit_code == 4
+
+
+def test_schedule_resume_confirms_before_it_resumes(invoke, mock_api):
+    route = mock_api.post(f"{BASE}/schedules/resume").respond(200, json=RESUME_ANSWER)
+
+    result = invoke(["agentic", "saved-searches", "schedule", "resume"], input="n\n")
+
+    assert result.exit_code != 0
+    assert not route.called
+
+
+def test_schedule_resume_prints_resumed_and_not_resumed(invoke, mock_api, table_column):
+    route = mock_api.post(f"{BASE}/schedules/resume").respond(200, json=RESUME_ANSWER)
+
+    result = invoke(["agentic", "saved-searches", "schedule", "resume", "--yes"])
+
+    assert result.exit_code == 0
+    assert route.calls[0].request.content in (b"", b"{}")
+    assert "Resumed 1 scheduled search" in result.output
+    assert "UK fintech" in result.output
+    assert "1 not resumed" in result.output
+    # Two tables print. The reader joins one column of both.
+    assert table_column(result.output, 0) == SEARCH_ID + OTHER_ID
+    assert "This search no longer exists." in result.output
+
+
+def test_schedule_resume_skips_the_prompt_with_ac_yes(invoke, mock_api, monkeypatch):
+    monkeypatch.setenv("AC_YES", "1")
+    route = mock_api.post(f"{BASE}/schedules/resume").respond(200, json=RESUME_ANSWER)
+
+    result = invoke(["agentic", "saved-searches", "schedule", "resume"])
+
+    assert result.exit_code == 0
+    assert route.called
+
+
+def test_schedule_resume_says_when_nothing_was_paused(invoke, mock_api):
+    mock_api.post(f"{BASE}/schedules/resume").respond(200, json={"resumed": [], "not_resumed": []})
+
+    result = invoke(["agentic", "saved-searches", "schedule", "resume", "--yes"])
+
+    assert result.exit_code == 0
+    assert "No scheduled search was paused." in result.output
+
+
+def test_schedule_resume_json_keeps_the_answer(invoke, mock_api):
+    mock_api.post(f"{BASE}/schedules/resume").respond(200, json=RESUME_ANSWER)
+
+    result = invoke(["agentic", "saved-searches", "schedule", "resume", "--yes", "--json"])
+
+    assert json.loads(result.output) == RESUME_ANSWER
+
+
+def test_schedule_resume_prints_the_lapsed_subscription_refusal(invoke, mock_api):
+    mock_api.post(f"{BASE}/schedules/resume").respond(402, json=LAPSED)
+
+    result = invoke(["agentic", "saved-searches", "schedule", "resume", "--yes"])
+
+    assert result.exit_code == 6
+    assert "subscription has ended" in result.output
+    assert "Choose a plan" in result.output
+
+
+@pytest.mark.parametrize(("status", "code"), [(403, 4), (404, 3)])
+def test_schedule_resume_maps_a_refusal_to_its_exit_code(invoke, mock_api, status, code):
+    mock_api.post(f"{BASE}/schedules/resume").respond(status, json={"detail": "refused"})
+
+    result = invoke(["agentic", "saved-searches", "schedule", "resume", "--yes", "--json"])
+
+    assert result.exit_code == code
+    assert json.loads(result.output)["status_code"] == status
+
+
 def test_get_prints_the_description(invoke, mock_api):
     mock_api.get(f"{BASE}/{SEARCH_ID}").respond(200, json=DETAIL)
 
