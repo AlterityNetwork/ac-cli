@@ -1870,6 +1870,20 @@ def test_runs_progress_renders_signals_steps_and_rows(invoke, mock_api):
     assert "website" in out
 
 
+def test_runs_progress_hides_stage_tool_activity_when_steps_are_present(invoke, mock_api):
+    stage = {
+        "name": "Finding signals",
+        "status": "running",
+        "updated_at": None,
+        "activity": [{"kind": "tool", "name": "signals.find", "status": "running"}],
+    }
+    progress = {**SIGNALS_PROGRESS, "stages": [stage]}
+    mock_api.get(f"/api/v1/agentic/runs/{SAMPLE_RUN['id']}/progress").respond(200, json=progress)
+    result = invoke(["agentic", "runs", "progress", SAMPLE_RUN["id"]])
+    assert result.exit_code == 0
+    assert "signals.find" not in result.output
+
+
 def test_runs_progress_skips_a_person_with_no_name(invoke, mock_api):
     row = SIGNALS_PROGRESS["rows"][0]
     nameless = {
