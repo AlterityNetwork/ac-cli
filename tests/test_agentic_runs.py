@@ -80,6 +80,29 @@ def test_runs_start(invoke, mock_api):
     }
 
 
+def test_runs_start_sends_the_people_search_company_filters(invoke, mock_api):
+    """`companies` and `exclude_companies` ride in the input body unchanged."""
+    route = mock_api.post("/api/v1/agentic/runs").respond(200, json=SAMPLE_RUN)
+    people_input = {
+        "query": "Heads of marketing",
+        "filters": {"companies": ["Acme"], "exclude_companies": ["Globex"]},
+    }
+    result = invoke(
+        [
+            "agentic",
+            "runs",
+            "start",
+            "--definition",
+            SAMPLE_RUN["definition_id"],
+            "--input",
+            json.dumps(people_input),
+        ]
+    )
+
+    assert result.exit_code == 0
+    assert json.loads(route.calls[0].request.content)["input"] == people_input
+
+
 def test_runs_start_mints_an_idempotency_key(invoke, mock_api):
     """A caller that names no key still gets the duplicate guard."""
     route = mock_api.post("/api/v1/agentic/runs").respond(200, json=SAMPLE_RUN)
