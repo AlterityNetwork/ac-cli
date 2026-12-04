@@ -130,5 +130,3 @@ paths:
 ## Workflow Commands
 - All workflow subcommands take `workflow_id` as their first positional argument
 - `runs create` returns 202 (async) — print run ID and status
-- `schedules create` accepts `--cron` and `--timezone` options
-- `schedules toggle` uses `--enabled`/`--disabled` flag pair
