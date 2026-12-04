@@ -139,7 +139,7 @@ def conversations_create(
         help=(
             "Open a draft conversation for this definition key. Repeat for each "
             "one. Its turns write a search for a form and start no run. The "
-            "API takes signals.search and people.signals."
+            "The API takes signals.search."
         ),
     ),
     json_output: bool = JSON_OPTION,

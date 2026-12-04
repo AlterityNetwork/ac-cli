@@ -23,7 +23,7 @@ app = typer.Typer(help="Manage repeatable agentic saved searches")
 _SAVED_SEARCHES = "/api/v1/agentic/saved-searches"
 #: Search keys that hold a saved brief. An enrich key
 #: takes the rows it works on, so the API refuses a saved brief for one.
-_KEYS = ("signals.search", "people.signals", "people.search", "company.search")
+_KEYS = ("signals.search", "people.search", "company.search")
 _KEY_HELP = f"Which definition key saves the brief: {', '.join(_KEYS)}"
 _WATCH_LIST_HELP = (
     "CRM list of companies to watch, up to 25. Each Run checks every company on "
