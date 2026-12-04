@@ -580,6 +580,31 @@ def _print_spans_hint(
     console.print(*parts, soft_wrap=True)
 
 
+def _signal_state(part: dict, done_text: str) -> str:
+    """Names the state of one enrichment or people part of a signals row."""
+    state = part.get("state")
+    if state == "failed":
+        return f"Not found: {part.get('error') or 'unknown'}"
+    if state == "done":
+        return done_text or "Done"
+    return "Pending"
+
+
+def _signal_row(row: dict) -> dict:
+    """Flattens one signals progress row into the cells of the table."""
+    enrichment = row.get("enrichment") or {}
+    people = row.get("people") or {}
+    facts = [enrichment.get(k) for k in ("industry", "location", "employees")]
+    names = ", ".join(p.get("name") or "" for p in people.get("items") or [])
+    return {
+        "company": (row.get("company") or {}).get("name"),
+        "summary": (row.get("signal") or {}).get("summary"),
+        "date": (row.get("signal") or {}).get("date"),
+        "enrichment": _signal_state(enrichment, ", ".join(str(f) for f in facts if f)),
+        "people": _signal_state(people, names),
+    }
+
+
 @runs_app.command("progress")
 def runs_progress(
     ctx: typer.Context,
@@ -593,11 +618,37 @@ def runs_progress(
         print_json(data)
         return
     print_detail(data, [("run_id", "Run"), ("status", "Status")])
-    print_table(
-        data.get("stages", []),
-        [("name", "Stage"), ("status", "Status"), ("updated_at", "Updated")],
-        title="Search progress",
-    )
+    steps = data.get("steps")
+    if steps:
+        print_table(
+            [{**step, "percent": f"{step.get('percent', 0)}%"} for step in steps],
+            [
+                ("label", "Step"),
+                ("status", "Status"),
+                ("percent", "Done"),
+                ("activity", "Activity"),
+            ],
+            title="Steps",
+        )
+    rows = data.get("rows")
+    if rows:
+        print_table(
+            [_signal_row(row) for row in rows],
+            [
+                ("company", "Company"),
+                ("summary", "Signal"),
+                ("date", "When"),
+                ("enrichment", "Enrichment"),
+                ("people", "People"),
+            ],
+            title="Signals found",
+        )
+    if not steps:
+        print_table(
+            data.get("stages", []),
+            [("name", "Stage"), ("status", "Status"), ("updated_at", "Updated")],
+            title="Search progress",
+        )
 
     for stage in data.get("stages", []):
         if stage.get("activity"):
