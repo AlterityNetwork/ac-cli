@@ -138,7 +138,7 @@ def conversations_create(
         "--draft-key",
         help=(
             "Open a draft conversation for this definition key. Repeat for each "
-            "one. Its turns write a search for a form and start no run. The "
+            "one. Its turns write a search for a form and start no run. "
             "The API takes signals.search."
         ),
     ),
