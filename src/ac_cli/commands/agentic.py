@@ -595,7 +595,7 @@ def _signal_row(row: dict) -> dict:
     enrichment = row.get("enrichment") or {}
     people = row.get("people") or {}
     facts = [enrichment.get(k) for k in ("industry", "location", "employees")]
-    names = ", ".join(p.get("name") or "" for p in people.get("items") or [])
+    names = ", ".join(p["name"] for p in people.get("items") or [] if p.get("name"))
     return {
         "company": (row.get("company") or {}).get("name"),
         "summary": (row.get("signal") or {}).get("summary"),

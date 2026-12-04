@@ -1801,6 +1801,7 @@ SIGNALS_PROGRESS = {
     "rows": [
         {
             "id": "r1",
+            "prospect_id": "pr1",
             "company": {"name": "Acme", "domain": "acme.com", "logo_url": None},
             "signal": {
                 "type": "funding",
@@ -1812,17 +1813,26 @@ SIGNALS_PROGRESS = {
                 "state": "done",
                 "industry": "Fintech",
                 "location": "London",
-                "employees": 40,
+                "employees": "11-50",
                 "error": None,
             },
             "people": {
                 "state": "done",
-                "items": [{"id": "p1", "name": "Ada Lovelace", "title": "CEO", "avatar_url": None}],
+                "items": [
+                    {
+                        "id": "p1",
+                        "name": "Ada Lovelace",
+                        "title": "CEO",
+                        "avatar_url": None,
+                        "prospect_person_id": "pp1",
+                    }
+                ],
                 "error": None,
             },
         },
         {
             "id": "r2",
+            "prospect_id": None,
             "company": {"name": "Ghost", "domain": "ghost.io", "logo_url": None},
             "signal": {
                 "type": "hiring",
@@ -1858,6 +1868,23 @@ def test_runs_progress_renders_signals_steps_and_rows(invoke, mock_api):
     assert "Ada Lovelace" in out
     assert "Not found" in out
     assert "website" in out
+
+
+def test_runs_progress_skips_a_person_with_no_name(invoke, mock_api):
+    row = SIGNALS_PROGRESS["rows"][0]
+    nameless = {
+        "id": "p2",
+        "name": None,
+        "title": None,
+        "avatar_url": None,
+        "prospect_person_id": None,
+    }
+    people = {**row["people"], "items": [*row["people"]["items"], nameless]}
+    progress = {**SIGNALS_PROGRESS, "rows": [{**row, "people": people}]}
+    mock_api.get(f"/api/v1/agentic/runs/{SAMPLE_RUN['id']}/progress").respond(200, json=progress)
+    result = invoke(["agentic", "runs", "progress", SAMPLE_RUN["id"]])
+    assert result.exit_code == 0
+    assert "Ada Lovelace," not in result.output
 
 
 def test_runs_progress_json_passes_signals_fields_through(invoke, mock_api):
