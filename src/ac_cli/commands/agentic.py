@@ -41,6 +41,7 @@ from rich import print as rprint
 
 from ac_cli.client import get_api_client
 from ac_cli.commands._helpers import (
+    COMPANY_INPUT_HELP,
     JSON_OPTION,
     SIGNALS_INPUT_HELP,
     _api_request,
@@ -227,7 +228,10 @@ def runs_start(
         "`ac agentic definitions startable` lists them.",
     ),
     input_json: str | None = typer.Option(
-        None, "--input", help=f"Input JSON string. With --key signals.search: {SIGNALS_INPUT_HELP}"
+        None,
+        "--input",
+        help=f"Input JSON string. With --key signals.search: {SIGNALS_INPUT_HELP} "
+        f"With --key company.search: {COMPANY_INPUT_HELP}",
     ),
     idempotency_key: str | None = typer.Option(
         None,
