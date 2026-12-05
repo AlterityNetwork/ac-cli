@@ -104,6 +104,24 @@ def test_companies_get(invoke, mock_api):
     assert "Acme Corp" in result.output
 
 
+def test_companies_get_shows_the_address_and_the_funding(invoke, mock_api):
+    company = {
+        **SAMPLE_COMPANY,
+        "address": "731 Sansome St, San Francisco, CA 94111, US",
+        "funding_round": "Grant",
+        "funding_total": 5600000.0,
+        "funding_date": "2025-12-01",
+    }
+    mock_api.get("/api/v1/crm/companies/c1").respond(200, json=company)
+    result = invoke(["crm", "companies", "get", "c1"])
+    assert result.exit_code == 0
+    text = _panel_text(result.output)
+    assert "Address" in text and "731 Sansome St" in text
+    assert "Funding round" in text and "Grant" in text
+    assert "Total funding" in text and "5600000.0" in text
+    assert "Funding date" in text and "2025-12-01" in text
+
+
 def test_companies_get_compact_view(invoke, mock_api):
     """ENG-1115: --view compact forwards ?view=compact to the API."""
     route = mock_api.get(
