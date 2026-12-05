@@ -6,13 +6,9 @@ paths:
 # Code Patterns
 
 ## Environment Selection
-- Three environments: `production` (default), `staging`, `local` — defined in `ENVIRONMENTS` dict in `config.py`
-- `ac login` defaults to the currently active environment. Use `--env staging`, `--env local`, or `--env production` to target a specific environment
-- `--dev` flag is a hidden deprecated alias for `--env local`
-- `ac env list` shows all envs and login status, `ac env use <name>` switches instantly
-- Config format is multi-env (`~/.agencycore/config.json` has `active` + `environments` keys). Old flat configs auto-migrate on first read
-- `load_config()` / `save_config()` still return/accept flat dicts for the active env — all command modules are unaffected
-- Explicit `--api-url`, `--supabase-url`, `--supabase-anon-key` flags override environment defaults
+- `ENVIRONMENTS` in `config.py` defines `production` (default), `staging` and `local`. `ac env use <name>` switches.
+- `--dev` is a hidden deprecated alias for `--env local`.
+- `load_config()` / `save_config()` return and accept flat dicts for the active env, so command modules ignore the multi-env file format.
 
 ## Command Structure
 - Each command group is a `typer.Typer()` sub-app registered via `app.add_typer()` in `main.py`
@@ -20,7 +16,6 @@ paths:
 - Use `_build_body()` helper from `commands/_helpers.py` to construct request bodies from non-None fields (handles tags splitting)
 - Package-based domains (crm, sequences, workflows, admin) have their own `__init__.py` with prefix constant and a simple callback for context initialization
 - Standalone domains (writing_styles, apps, nylas, notifications) are single-file modules with their own prefix constant and callback
-- `--json` is a subcommand-level option (not group-level) — use `JSON_OPTION` from `_helpers.py` on each command
 - IDs are positional `typer.Argument()`, optional fields are `typer.Option(None, ...)`
 - Tags: accept comma-separated string on CLI, `_build_body` splits to list automatically
 - Dates: ISO format strings (`2026-03-15`)
@@ -61,7 +56,6 @@ paths:
   - `_STYLES = "/api/v1/writing-styles"` in `writing_styles.py`
   - `_TOS = "/api/v1/tos"` in `tos.py`
   - `_WORKFLOWS = "/api/v1/workflows"` in `workflows/__init__.py`
-- All domains share `_api_request()`, `_build_body()`, and `_handle_error()` from `commands/_helpers.py`
 - Non-versioned routes (`/whoami`, `/health`) use root paths directly
 - No trailing slashes on API paths
 - When adding a new path constant, also register it in `PATH_CONSTANTS` inside
@@ -74,50 +68,18 @@ paths:
 - `_handle_error()` extracts detail from API error responses. It checks both `"detail"` (FastAPI HTTPException format) and `"message"` (domain error format) fields
 - When JSON mode is active (`_json_output` context var), errors emit structured JSON: `{"error": true, "status_code": <int>, "detail": <str>}`. Otherwise, errors print Rich-formatted text.
 - A refused run start answers `detail` as a dict of `code`, `message` and `remedy`. A 402 (`credits_exhausted` and the plan refusals) prints `Error 402: <message> <remedy>`, and JSON mode puts the sentence in `detail` and the dict in `context`. A 429 `day_cap_exhausted` prints `Error 429: <message> <remedy> (<code>)`, and JSON mode keeps the dict as `detail`.
-- **Semantic exit codes** (`0` success, `1` general error, `2` validation, `3` not found, `4` auth or permission, `5` conflict, `6` plan refusal) via `_EXIT_CODES` mapping: `{401: 4, 402: 6, 403: 4, 404: 3, 409: 5, 422: 2}`. Unmapped status codes and connection errors exit with code 1. Success is always 0.
+- Semantic exit codes (meanings in `CLAUDE.md`) come from `_EXIT_CODES`: `{401: 4, 402: 6, 403: 4, 404: 3, 409: 5, 422: 2}`. Unmapped status codes and connection errors exit with code 1.
 - Auth and health commands handle errors directly in the command function — use the same `body.get("detail") or body.get("message")` pattern, and should also respect JSON mode and semantic exit codes
 - `httpx.Client.delete()` does not support `json` kwarg — for DELETE requests with a JSON body, use `client.request("DELETE", url, json=...)` directly (see `sequences/inbox.py` remove-tags)
 
 ## Output
 - Rich output by default via `formatting.py` helpers (`print_table`, `print_detail`)
-- **A print never gives the markup parser text the CLI did not write.** `rprint`
-  and `console.print` read rich markup in a str. A CRM name, a mail body or a
-  tool description that holds `[/beta]` raises `MarkupError`, so the command
-  exits 1 with no output. One that holds `[urgent]` exits 0 without the
-  bracketed word, so the reader reads a value the record does not hold. Use:
-  ```python
-  from ac_cli.formatting import as_text, styled
-
-  rprint(as_text(f"  Total deals: {count}"))                  # no markup
-  rprint(styled("[green]Created:[/green] {}", data["name"]))  # markup
-  ```
-  `styled` parses the template and prints each value as it is. `as_text` wraps
-  one value, and a line that holds no tag. Never `rich.markup.escape`: it is
-  not idempotent, and it appends a second backslash to a value that ends in
-  one. `as_text` also replaces each control byte with its escape, so an API
-  value cannot repaint the terminal.
-  `scripts/check_markup.py` walks the AST and fails on a new unwrapped value.
-  `scripts/lint.sh` runs it.
-- `--json` flag outputs raw JSON to stdout for piping/scripting
-- `--json` is a **subcommand-level option** on every command (not on the group callback). Use `JSON_OPTION` from `_helpers.py`:
-  ```python
-  from ac_cli.commands._helpers import JSON_OPTION, set_json_mode
-
-  @app.command()
-  def list(ctx: typer.Context, json_output: bool = JSON_OPTION, ...):
-      set_json_mode(json_output)
-      ...
-      if json_output:
-          print_json(data)
-  ```
-- Every command that supports JSON must call `set_json_mode(json_output)` at the start so that `_handle_error()` and `_api_request()` emit JSON errors when `--json` is active
+- A print never gives the markup parser text the CLI did not write: a CRM name or mail body that holds `[/beta]` raises `MarkupError`, and `[urgent]` silently vanishes. Wrap a value with `as_text`, or print a template with `styled("[green]Created:[/green] {}", name)` (both from `ac_cli.formatting`). Never use `rich.markup.escape`: it is not idempotent and adds a second backslash to a value that ends in one. `as_text` also replaces control bytes, so an API value cannot repaint the terminal. `scripts/check_markup.py` fails on a new unwrapped value, and `scripts/lint.sh` runs it.
+- `--json` is a subcommand-level option on every command, not on the group callback. Use `JSON_OPTION` and call `set_json_mode(json_output)` first, so `_handle_error()` and `_api_request()` emit JSON errors.
 
 ## List Commands & Pagination
-- All API list endpoints return a standardized paginated response: `{"data": [...], "total": N, "limit": N, "offset": N, "has_more": bool}`
-- List commands should accept `--limit` (default 50 unless the route documents another default) and `--offset` (default 0) options, and always send both as query params
-- For endpoints returning paginated responses, extract items via `data.get("data", [])` and show server-reported total in table titles: `f"Title ({data.get('total', '?')} total)"`
-- Some legacy endpoints (communications list, thread, recipients) still return raw lists — use `isinstance(data, list)` fallback for those: `items = data if isinstance(data, list) else data.get("data", [])`
-- CRM, sequences inbox, and sequences outbox commands all follow the paginated pattern
+- List endpoints return `{"data": [...], "total": N, "limit": N, "offset": N, "has_more": bool}`. Commands accept `--limit` (default 50 unless the route documents another) and `--offset` (default 0) and always send both. Show the server total in table titles.
+- Legacy endpoints (communications list, thread, recipients) return raw lists. Use `items = data if isinstance(data, list) else data.get("data", [])`.
 
 ## Delete Commands and Non-Interactive Mode
 - Every delete needs `--yes` / `-y` or an interactive `typer.confirm()` prompt.

@@ -67,15 +67,13 @@ uv sync                    # Install all dependencies, dev group included (pytes
 
 Run `ac <group> --help` for full subcommand listing.
 
-`tests/test_agent_docs_surface.py` holds this table to the `add_typer` calls in
+`tests/test_agent_docs_surface.py` reads this table and holds it to the `add_typer` calls in
 `main.py`. Add the row in the same commit as the group.
-
-The table documents the branch it is read on.
 
 ## Agent-Friendly Features
 
 - `--json` gives structured errors: `{"error": true, "status_code": ..., "detail": ...}`.
-- Exit codes: `0` success, `1` general, `2` validation, `3` not found, `4` auth or permission, `5` conflict, `6` plan refusal. The map is in `.claude/rules/code-patterns.md` (Error Handling).
+- Exit codes: `0` success, `1` general, `2` validation, `3` not found, `4` auth or permission, `5` conflict, `6` plan refusal.
 - `AC_YES=1` skips every `typer.confirm()` prompt.
 - `--act-as <user-id>` / `AC_ACT_AS`: superadmin only. Every request adds the `X-Act-As-User` header and the API audit-logs it. It is a global option on `ac` (`main.py`).
 
@@ -98,29 +96,22 @@ uv run python scripts/sync_api_spec.py      # Refresh contracts/ from ../ac-pyth
 
 Pytest defaults (`pyproject.toml`): `-n auto --dist worksteal --maxfail=1 --cov-fail-under=90`. No mypy/type-check tooling is configured.
 
-`audit_endpoints.py` reads the spec from the API on `localhost:8008` (or
-`--api-url`), or from a file with `--spec-file`. Run it before you merge a change
-to a router or an `_api_request` call. It exits nonzero on stale CLI paths
-(CLI-ONLY), stale `OUT_OF_SCOPE` entries and PAYLOAD findings. API-ONLY endpoints
-are reported but do not fail the run.
+`audit_endpoints.py` reads the spec from the API on `localhost:8008` (or `--api-url`), or
+from a file with `--spec-file`. Run it before you merge a change to a router or an
+`_api_request` call. `--strict` exits nonzero on CLI-ONLY, METHOD-DIFF, stale `OUT_OF_SCOPE`
+entries and PAYLOAD findings. API-ONLY entries are reported and do not fail the run. Parity
+rules: parent `api-cli-parity.md`.
 
-The PAYLOAD check (`scripts/audit_payloads.py`) compares the body keys and query
-parameters each call sends with the request schema of its route. FastAPI drops an
-unknown key with no error, so a wrong key name makes an option do nothing. A call
-whose keys the check cannot follow is listed as UNRESOLVED. Check those by hand.
+`scripts/audit_payloads.py` and `scripts/audit_responses.py` run in the same audit. FastAPI
+drops an unknown body key with no error, and a renamed response field prints `?`, so both
+checks compare the keys a command sends or reads with the route schema. UNRESOLVED entries
+need a hand check. A stale entry in `scripts/audit_responses_allowlist.json` fails `--strict`:
+fix the read, then remove its entry.
 
-The RESPONSE check (`scripts/audit_responses.py`) compares the keys each command
-reads from `resp.json()` (`.get`, `[]`, `print_table`/`print_detail` columns) with
-the response schema of its route. A renamed response field would otherwise print
-`?` with no error. Reads of an untyped response are listed as RESPONSE-UNRESOLVED
-and never fail. `scripts/audit_responses_allowlist.json` lists the reads that
-existed when the check landed; fix a read, then remove its entry (a stale entry
-fails `--strict`).
-
-The `Contract audit` workflow runs all three checks with `--strict` on every PR,
-against `contracts/ac-python-api.openapi.json`. The API repo is private and this
-repo holds no token for it, so the spec travels as a file: after an API route or
-model change merges, run `scripts/sync_api_spec.py` and commit the copy.
+The `Contract audit` workflow runs the checks with `--strict` on every PR against
+`contracts/ac-python-api.openapi.json`. The API repo is private and this repo holds no token
+for it, so after an API route or model change merges, run `scripts/sync_api_spec.py` and
+commit the copy.
 
 ## TDD
 
@@ -132,8 +123,3 @@ Write tests first for `feat:` and `fix:` (parent `tdd.md`). A new command needs 
 - Use conventional commit prefixes. Auto-bump and PyPI publishing depend on them.
 - Credentials live in `~/.agencycore/config.json` (mode 0600). Never commit them.
 - Add dependencies with `uv add <pkg>` / `uv add --dev <pkg>` so `pyproject.toml` and `uv.lock` stay in sync.
-- API↔CLI parity: follow the parent `api-cli-parity.md`. `audit_endpoints.py --strict` must report `CLI-ONLY: 0` and `METHOD-DIFF: 0`. Each API-ONLY entry gets a CLI command or an `OUT_OF_SCOPE` entry (with a comment).
-
-## API Domains Not Exposed in CLI
-
-`OUT_OF_SCOPE` in `scripts/audit_endpoints.py` lists them: dev-only `/test` and `/nylas/demo/*`, SSE streams, webhook handlers, public or browser endpoints, frontend-only loggers, and bare `/battlecards/*` and `/playbooks/*` duplicates. Update that set when you add an endpoint the CLI must not call.

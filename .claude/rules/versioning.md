@@ -9,7 +9,7 @@ paths:
 
 ## How It Works
 
-Version is managed by **hatch-vcs** — derived from git tags, not hardcoded.
+hatch-vcs derives the version from git tags.
 
 - `pyproject.toml` uses `dynamic = ["version"]` — never add a `version` field
 - `src/ac_cli/_version.py` is auto-generated at build time — do not edit or commit it (gitignored)
@@ -45,8 +45,4 @@ Non-bumping prefixes (`chore:`, `docs:`, etc.) don't create a tag, so no publish
 ./scripts/bump.sh minor --push  # bump + push tag to remote
 ```
 
-## Setup
-
-Install hooks from the parent repo: `bash .claude/hooks/install-submodule-hooks.sh`
-
-This installs the post-commit hook (auto-version tag) and sets `push.followTags = true` so tags are always pushed automatically.
+`.claude/hooks/install-submodule-hooks.sh` (parent) installs the post-commit hook and sets `push.followTags`.
