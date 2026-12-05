@@ -29,6 +29,3 @@ paths:
 ## Test File Naming
 - `test_<domain>_<group>.py` for crm, sequences, workflows and admin (`test_crm_companies.py`). `test_<domain>.py` for single-file domains (`test_apps.py`).
 - `test_agent_features.py` covers JSON errors, exit codes, `health --json`, `whoami --json` and `AC_YES`.
-
-## Endpoint Audit (CI Gate)
-- Run `uv run python scripts/audit_endpoints.py --strict` before you merge a new command or a router change. Rules: `CLAUDE.md` (Running Checks).
