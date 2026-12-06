@@ -421,3 +421,25 @@ def checked_since(since: str | None) -> str | None:
     if parsed.tzinfo is None:
         refuse_local("--since carries no time zone, so it names no instant", since)
     return normalized
+
+
+def upload_mapping(maps: list[str] | None, skips: list[str] | None) -> dict[str, str | None]:
+    """Builds the column mapping of a CSV upload from `--map` and `--skip` flags.
+
+    Args:
+        maps: Items of the form `Header=target`. The split is at the last `=`,
+          because a header can hold one and a target cannot.
+        skips: Headers that no target uses.
+
+    Raises:
+        typer.Exit: Code 2, with no HTTP call, for an item that has no `=`.
+    """
+    mapping: dict[str, str | None] = {}
+    for item in maps or []:
+        header, sep, target = item.rpartition("=")
+        if not sep or not header or not target:
+            refuse_local("--map must look like 'Header=target'")
+        mapping[header] = target
+    for header in skips or []:
+        mapping[header] = None
+    return mapping
