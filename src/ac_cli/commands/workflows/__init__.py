@@ -51,6 +51,8 @@ def _print_upload(data: dict) -> None:
     """Prints the upload id, the columns and the row counts of a parse answer."""
     if data.get("upload_id"):
         rprint(styled("[bold]Upload:[/bold] {}", data["upload_id"]))
+    elif "upload_id" in data:
+        rprint("[yellow]The file was not stored, so it cannot start a run. Try again.[/yellow]")
     print_table(
         [{**c, "samples": ", ".join(c.get("samples") or [])} for c in data.get("columns") or []],
         [("header", "Column"), ("samples", "Samples"), ("use_as", "Use as")],

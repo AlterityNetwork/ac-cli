@@ -197,3 +197,35 @@ def test_parse_without_upload_id_prints_no_none(invoke, mock_api, tmp_path):
     result = invoke(["workflows", "csv-parse", str(f)])
     assert result.exit_code == 0, result.output
     assert "None" not in result.output
+
+
+def test_parse_with_null_upload_id_says_the_file_was_not_stored(invoke, mock_api, tmp_path):
+    mock_api.post("/api/v1/workflows/csv/parse-companies").respond(
+        200, json={**PARSE, "upload_id": None}
+    )
+    f = tmp_path / "c.csv"
+    f.write_text("Company\nAcme\n")
+    result = invoke(["workflows", "csv-parse", str(f)])
+    assert result.exit_code == 0, result.output
+    assert "None" not in result.output
+    assert "not stored" in result.output
+
+
+def test_progress_counts_failed_rows(invoke, mock_api):
+    mock_api.get(f"/api/v1/agentic/runs/{RUN_ID}/progress").respond(
+        200,
+        json={
+            "run_id": RUN_ID,
+            "status": "completed",
+            "stages": [],
+            "steps": [],
+            "columns": ["Company"],
+            "rows": [
+                {"row": 1, "cells": ["A"], "added": {}, "status": "enriched"},
+                {"row": 2, "cells": ["B"], "added": {}, "status": "failed"},
+            ],
+        },
+    )
+    result = invoke(["agentic", "runs", "progress", RUN_ID])
+    assert result.exit_code == 0, result.output
+    assert "failed: 1" in result.output
