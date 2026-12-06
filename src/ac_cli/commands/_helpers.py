@@ -34,7 +34,7 @@ SIGNALS_INPUT_HELP: Final[str] = (
     "each once: funding_round, acquisition, hired_growth_role, new_marketing_leader, "
     "executive_change, product_launch, market_expansion, strategic_partnership, "
     "rebrand_or_relaunch, paid_campaign_launch, new_tech_stack, new_role, promotion, "
-    "executive_appointment, podcast_guest, conference_talk, published_work, other. "
+    "executive_appointment, conference_talk, published_work, other. "
     "watch: the subjects to check and no others, each with at least one key, up to "
     "25 for a company search and 10 for a person search."
 )
