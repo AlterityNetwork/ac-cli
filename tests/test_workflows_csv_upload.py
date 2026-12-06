@@ -168,3 +168,32 @@ def test_progress_shows_steps_and_row_counts(invoke, mock_api):
     assert "Batch 1 of 2" in result.output
     assert "enriched: 1" in result.output
     assert "pending: 1" in result.output
+
+
+def test_check_map_and_skip_same_header_refused(invoke, mock_api):
+    result = invoke(
+        [
+            "workflows",
+            "csv-check",
+            "--upload-id",
+            UPLOAD_ID,
+            "--kind",
+            "people",
+            "--map",
+            "Company=name",
+            "--skip",
+            "Company",
+        ]
+    )
+    assert result.exit_code == 2
+    assert "Company" in result.output
+
+
+def test_parse_without_upload_id_prints_no_none(invoke, mock_api, tmp_path):
+    body = {k: v for k, v in PARSE.items() if k != "upload_id"}
+    mock_api.post("/api/v1/workflows/csv/parse-companies").respond(200, json=body)
+    f = tmp_path / "c.csv"
+    f.write_text("Company\nAcme\n")
+    result = invoke(["workflows", "csv-parse", str(f)])
+    assert result.exit_code == 0, result.output
+    assert "None" not in result.output

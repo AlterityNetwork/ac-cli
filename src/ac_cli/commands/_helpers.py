@@ -441,5 +441,7 @@ def upload_mapping(maps: list[str] | None, skips: list[str] | None) -> dict[str,
             refuse_local("--map must look like 'Header=target'")
         mapping[header] = target
     for header in skips or []:
+        if header in mapping:
+            refuse_local(f"--map and --skip both name the column '{header}'")
         mapping[header] = None
     return mapping
