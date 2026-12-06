@@ -49,7 +49,8 @@ def _csv_path(file: str) -> Path:
 
 def _print_upload(data: dict) -> None:
     """Prints the upload id, the columns and the row counts of a parse answer."""
-    rprint(styled("[bold]Upload:[/bold] {}", data.get("upload_id")))
+    if data.get("upload_id"):
+        rprint(styled("[bold]Upload:[/bold] {}", data["upload_id"]))
     print_table(
         [{**c, "samples": ", ".join(c.get("samples") or [])} for c in data.get("columns") or []],
         [("header", "Column"), ("samples", "Samples"), ("use_as", "Use as")],
