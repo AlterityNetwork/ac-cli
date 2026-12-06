@@ -1312,9 +1312,12 @@ def test_the_signals_brief_help_shows_the_one_input_shape():
         "25",
         "10",
         "2000",
+        "signal_types",
+        "new_role",
+        "podcast_guest",
     ):
         assert word in SIGNALS_INPUT_HELP
-    for gone in ("filters", "target", "signal_types", "24m", "companies", "countries"):
+    for gone in ("filters", "target", "layoff", "24m", "companies", "countries"):
         assert gone not in SIGNALS_INPUT_HELP
 
 
