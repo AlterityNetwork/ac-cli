@@ -1,4 +1,4 @@
-"""Workflow commands: runs, presets, csv-parse, csv-parse-people."""
+"""Workflow commands: runs, presets, csv-parse, csv-parse-people, csv-check."""
 
 from __future__ import annotations
 
@@ -15,7 +15,9 @@ from ac_cli.commands._helpers import (
     _build_body,  # noqa: F401
     _handle_connection_error,
     _handle_error,
+    refuse_local,
     set_json_mode,
+    upload_mapping,
 )
 from ac_cli.formatting import print_json, print_table, styled
 
@@ -43,6 +45,62 @@ def _csv_path(file: str) -> Path:
         rprint("[red]File must be a .csv file[/red]")
         raise typer.Exit(code=1)
     return path
+
+
+def _print_upload(data: dict) -> None:
+    """Prints the upload id, the columns and the row counts of a parse answer."""
+    rprint(styled("[bold]Upload:[/bold] {}", data.get("upload_id")))
+    print_table(
+        [{**c, "samples": ", ".join(c.get("samples") or [])} for c in data.get("columns") or []],
+        [("header", "Column"), ("samples", "Samples"), ("use_as", "Use as")],
+        title="Columns",
+    )
+    _print_counts(data)
+
+
+def _print_counts(data: dict) -> None:
+    counts = data.get("counts") or {}
+    rprint(
+        styled(
+            "Ready: {}  Repeats: {}  Skipped: {}",
+            counts.get("ready", 0),
+            counts.get("repeats", 0),
+            counts.get("skipped", 0),
+        )
+    )
+    skipped = data.get("skipped_rows") or []
+    if skipped:
+        rprint(styled("Skipped rows: {}", ", ".join(str(n) for n in skipped)))
+
+
+@app.command("csv-check")
+def csv_check(
+    ctx: typer.Context,
+    upload_id: str = typer.Option(..., "--upload-id", help="Upload id from csv-parse"),
+    kind: str = typer.Option(..., "--kind", help="companies or people"),
+    map_: list[str] = typer.Option(
+        None, "--map", help="Column to target as 'Header=target'. Repeat for each column."
+    ),
+    skip: list[str] = typer.Option(None, "--skip", help="Header to leave unused. Repeatable."),
+    json_output: bool = JSON_OPTION,
+) -> None:
+    """Count the ready, repeated and skipped rows a column mapping gives."""
+    set_json_mode(json_output)
+    if kind not in ("companies", "people"):
+        refuse_local("--kind must be companies or people")
+    body = {"upload_id": upload_id, "kind": kind, "mapping": upload_mapping(map_, skip)}
+    data = _api_request("post", f"{_WORKFLOWS}/csv/check", json=body).json()
+    if json_output:
+        print_json(data)
+        return
+    rprint(
+        styled(
+            "[bold]Checked {} rows[/bold] (truncated: {})",
+            data.get("total_rows", 0),
+            data.get("truncated", False),
+        )
+    )
+    _print_counts(data)
 
 
 @app.command("csv-parse")
@@ -93,6 +151,7 @@ def csv_parse(
         ],
         title=f"Parsed Companies ({len(companies)})",
     )
+    _print_upload(data)
 
 
 @app.command("csv-parse-people")
@@ -143,6 +202,7 @@ def csv_parse_people(
         ],
         title=f"Parsed People ({len(people)})",
     )
+    _print_upload(data)
 
 
 # -- Register sub-command groups from submodules ------------------------------

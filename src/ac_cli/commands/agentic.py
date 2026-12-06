@@ -33,6 +33,7 @@ import json
 import shlex
 import uuid
 from enum import Enum
+from pathlib import Path
 from urllib.parse import quote
 
 import httpx
@@ -52,6 +53,7 @@ from ac_cli.commands._helpers import (
     refuse_local,
     set_json_mode,
     should_skip_confirm,
+    upload_mapping,
 )
 from ac_cli.commands.conversations import app as conversations_app
 from ac_cli.commands.outreach import app as outreach_app
@@ -244,10 +246,26 @@ def runs_start(
         "--saved-search-id",
         help="With --key: the saved search this start came from. The run lists under it.",
     ),
+    upload_id: str | None = typer.Option(
+        None,
+        "--upload-id",
+        help="With --key company.enrich or people.enrich: enrich the rows of a CSV upload "
+        "(`ac workflows csv-parse` gives the id). Joins the input as `upload`.",
+    ),
+    map_: list[str] = typer.Option(
+        None, "--map", help="With --upload-id: column to target as 'Header=target'. Repeatable."
+    ),
+    skip: list[str] = typer.Option(
+        None, "--skip", help="With --upload-id: header to leave unused. Repeatable."
+    ),
     json_output: bool = JSON_OPTION,
 ) -> None:
     """Start a run of one definition, by its ID or by its key."""
     set_json_mode(json_output)
+    if upload_id is None and (map_ or skip):
+        refuse_local("--map and --skip go with --upload-id")
+    if upload_id is not None and key is None:
+        refuse_local("--upload-id goes with --key")
     if (definition_id is None) == (key is None):
         refuse_local("name exactly one of --definition and --key")
     if key is not None and not key.strip():
@@ -265,6 +283,8 @@ def runs_start(
     )
     if key is not None:
         value = _strict_input(input_json) if input_json is not None else {}
+        if upload_id is not None:
+            value["upload"] = {"id": upload_id, "mapping": upload_mapping(map_, skip)}
         _start_by_key(key, value, delivery, title, saved_search_id, json_output)
         return
     body = {"definition_id": definition_id, "input": _parse_input(input_json)}
@@ -597,6 +617,21 @@ def runs_progress(
         print_json(data)
         return
     print_detail(data, [("run_id", "Run"), ("status", "Status")])
+    if data.get("steps"):
+        print_table(
+            data["steps"],
+            [("label", "Step"), ("status", "Status"), ("percent", "%"), ("activity", "Activity")],
+            title="Steps",
+        )
+    # A file run answers one row per file row. Print the counts, not the cells:
+    # `runs export` writes the whole file.
+    file_rows = [r for r in data.get("rows") or [] if "cells" in r]
+    if file_rows:
+        tally: dict[str, int] = {}
+        for r in file_rows:
+            tally[r["status"]] = tally.get(r["status"], 0) + 1
+        rprint(styled("Rows: {}", ", ".join(f"{k}: {v}" for k, v in sorted(tally.items()))))
+        rprint("[dim]Write the file with:[/dim] ac agentic runs export", as_text(run_id))
     print_table(
         data.get("stages", []),
         [("name", "Stage"), ("status", "Status"), ("updated_at", "Updated")],
@@ -610,6 +645,25 @@ def runs_progress(
                 [("kind", "Kind"), ("name", "Activity"), ("status", "Status")],
                 title=stage["name"],
             )
+
+
+@runs_app.command("export")
+def runs_export(
+    ctx: typer.Context,
+    run_id: str = typer.Argument(..., help="Root run ID of a run that enriched an uploaded CSV"),
+    output: str | None = typer.Option(
+        None, "--output", "-o", help="File to write. Default <run_id>.csv; '-' prints to stdout."
+    ),
+) -> None:
+    """Download the enriched CSV of a run: your columns, the added ones and a Status."""
+    set_json_mode(False)
+    resp = _api_request("get", f"{_AGENTIC}/runs/{run_id}/export.csv")
+    if output == "-":
+        typer.echo(resp.content.decode("utf-8", errors="replace"), nl=False)
+        return
+    path = Path(output or f"{run_id}.csv")
+    path.write_bytes(resp.content)
+    rprint(styled("[green]Wrote[/green] {}", str(path)))
 
 
 @runs_app.command("spans")
