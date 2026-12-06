@@ -28,8 +28,8 @@ _KEY_FLAG = "--idempotency-key"
 SIGNALS_INPUT_HELP: Final[str] = (
     'signals.search input: {"query": "<what to find>", "about": "auto", "recency": "3m", '
     '"signal_types": ["funding_round"], "watch": [{"name"|"domain"|"linkedin_url": ...}]}. '
-    "Only query is required, 1 to 2000 characters; put the signal types, country, "
-    "industry, size and persona in its text. about: auto (default), company, person. "
+    "Only query is required, 1 to 2000 characters; put the country, industry, "
+    "size and persona in its text. about: auto (default), company, person. "
     "recency: 1w, 1m, 3m (default), 6m, 12m. signal_types: the only types to keep, "
     "each once: funding_round, acquisition, hired_growth_role, new_marketing_leader, "
     "executive_change, product_launch, market_expansion, strategic_partnership, "
