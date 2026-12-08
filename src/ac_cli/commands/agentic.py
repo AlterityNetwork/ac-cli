@@ -2270,6 +2270,136 @@ def people_profile(
 app.add_typer(people_app, name="people")
 
 
+contact_app = typer.Typer(help="Find work emails for people (People Contact lookups)")
+
+_PEOPLE_CONTACT = "/api/v1/people-contact"
+
+_CONTACT_STARTED_COLUMNS = [("ref", "Ref"), ("crm_person_id", "CRM person")]
+_CONTACT_REFUSED_COLUMNS = [
+    ("ref", "Ref"),
+    ("crm_person_id", "CRM person"),
+    ("reason", "Reason"),
+]
+_CONTACT_STATUS_COLUMNS = [
+    ("ref", "Ref"),
+    ("crm_person_id", "CRM person"),
+    ("status", "Status"),
+    ("email", "Email"),
+    ("run_id", "Run"),
+]
+
+
+def _read_people(people_json: str | None, people_file: Path | None) -> list:
+    """Returns the search-result people the flags name, or refuses them."""
+    if people_json is not None and people_file is not None:
+        refuse_local("name one of --people-json and --people-file, not both")
+    if people_file is not None:
+        try:
+            people_json = people_file.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            refuse_local("--people-file must name a readable UTF-8 file")
+    if people_json is None:
+        return []
+    try:
+        people = json.loads(people_json)
+    except ValueError:
+        refuse_local("people must be a JSON list of objects")
+    if not isinstance(people, list) or not all(isinstance(one, dict) for one in people):
+        refuse_local("people must be a JSON list of objects")
+    return people
+
+
+def _cells(rows: list[dict]) -> list[dict]:
+    """Shows an empty cell as a dash."""
+    return [{key: "-" if value is None else value for key, value in row.items()} for row in rows]
+
+
+@contact_app.command("start")
+def contact_start(
+    ctx: typer.Context,
+    crm_person_ids: list[str] = typer.Option(
+        None, "--crm-person-id", help="CRM person to look up. Repeatable."
+    ),
+    people_json: str | None = typer.Option(
+        None,
+        "--people-json",
+        help="JSON list of search-result people. Each has a `ref`, and may have full_name, "
+        "first_name, last_name, company_name, company_domain and linkedin_url.",
+    ),
+    people_file: Path | None = typer.Option(
+        None, "--people-file", help="File that holds the same JSON list as --people-json."
+    ),
+    idempotency_key: str | None = typer.Option(
+        None,
+        "--idempotency-key",
+        help="Delivery identity of this start. A fresh one is minted when it is not given.",
+    ),
+    json_output: bool = JSON_OPTION,
+) -> None:
+    """Start one lookup run of work emails for up to 100 people.
+
+    A person that cannot be looked up is listed with a reason. The command still
+    exits 0. Read the answers with `ac agentic contact status`.
+    """
+    set_json_mode(json_output)
+    people = _read_people(people_json, people_file)
+    ids = list(crm_person_ids or [])
+    if not ids and not people:
+        refuse_local("name a person with --crm-person-id, --people-json or --people-file")
+    # A fresh key per call. A stable key would make a second start a duplicate.
+    delivery = (
+        checked_header_key(idempotency_key) if idempotency_key is not None else str(uuid.uuid4())
+    )
+    resp = _api_request(
+        "post",
+        f"{_PEOPLE_CONTACT}/lookups",
+        json={"crm_person_ids": ids, "people": people},
+        headers={"Idempotency-Key": delivery},
+    )
+    data = resp.json()
+    if json_output:
+        print_json(data)
+        return
+    if data["run_id"] is None:
+        rprint("[yellow]No run started[/yellow]")
+    else:
+        rprint("[green]Run started:[/green]", as_text(data["run_id"]))
+    if data["started"]:
+        print_table(_cells(data["started"]), _CONTACT_STARTED_COLUMNS, title="Started")
+    if data["not_lookupable"]:
+        print_table(
+            _cells(data["not_lookupable"]), _CONTACT_REFUSED_COLUMNS, title="Not lookupable"
+        )
+
+
+@contact_app.command("status")
+def contact_status(
+    ctx: typer.Context,
+    crm_person_ids: list[str] = typer.Option(
+        None, "--crm-person-id", help="CRM person to read. Repeatable."
+    ),
+    refs: list[str] = typer.Option(
+        None, "--ref", help="Ref of a search-result person to read. Repeatable."
+    ),
+    json_output: bool = JSON_OPTION,
+) -> None:
+    """Read the lookup status and the email of up to 100 people."""
+    set_json_mode(json_output)
+    if not crm_person_ids and not refs:
+        refuse_local("name a person with --crm-person-id or --ref")
+    params = [("crm_person_id", one) for one in crm_person_ids or []]
+    params += [("ref", one) for one in refs or []]
+    resp = _api_request("get", f"{_PEOPLE_CONTACT}/lookups", params=params)
+    data = resp.json()
+    if json_output:
+        print_json(data)
+        return
+    print_table(_cells(data["items"]), _CONTACT_STATUS_COLUMNS, title="Lookups")
+
+
+app.add_typer(contact_app, name="contact")
+
+
 policies_app = typer.Typer(help="Agentic policy rules")
 
 _POLICY_FIELDS = [
