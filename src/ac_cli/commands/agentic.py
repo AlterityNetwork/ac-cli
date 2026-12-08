@@ -2324,7 +2324,8 @@ def contact_start(
         None,
         "--people-json",
         help="JSON list of search-result people. Each has a `ref`, and may have full_name, "
-        "first_name, last_name, company_name, company_domain and linkedin_url.",
+        "first_name, last_name, company_name, company_domain and linkedin_url. "
+        "A ref is a stable ID that is unique in the organization. Do not use a row index.",
     ),
     people_file: Path | None = typer.Option(
         None, "--people-file", help="File that holds the same JSON list as --people-json."
