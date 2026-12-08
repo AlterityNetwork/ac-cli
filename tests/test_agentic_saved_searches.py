@@ -1014,9 +1014,41 @@ def test_create_sends_the_watch_list_id(invoke, mock_api):
 def test_the_watch_list_help_says_each_run_checks_the_whole_list():
     from ac_cli.commands.saved_searches import _WATCH_LIST_HELP
 
-    assert "up to" not in _WATCH_LIST_HELP
+    assert "up to 200" in _WATCH_LIST_HELP
     assert "Each Run checks every company on the list" in _WATCH_LIST_HELP
     assert "rotation" not in _WATCH_LIST_HELP
+
+
+def test_create_reports_a_list_too_large_to_watch(invoke, mock_api):
+    mock_api.post(BASE).respond(
+        422,
+        json={
+            "detail": {
+                "code": "watch_list_too_large",
+                "message": "The CRM list holds 201 companies. A saved search watches at most 200.",
+            }
+        },
+    )
+
+    result = invoke(
+        [
+            "agentic",
+            "saved-searches",
+            "create",
+            "--key",
+            SIGNALS,
+            "--name",
+            "Watched accounts",
+            "--brief",
+            json.dumps(WATCH_BRIEF),
+            "--watch-list-id",
+            LIST_ID,
+        ]
+    )
+
+    assert result.exit_code == 2
+    assert "watches at most 200" in result.output
+    assert "(watch_list_too_large)" in result.output
 
 
 def test_start_reports_a_watch_list_refusal_as_message_and_code(invoke, mock_api):
