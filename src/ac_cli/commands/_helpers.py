@@ -49,6 +49,15 @@ COMPANY_INPUT_HELP: Final[str] = (
     "you already hold in the CRM (crm_companies) and the listed domains, up to 1200."
 )
 
+# The People Contact input, in the words of the API.
+PEOPLE_CONTACT_INPUT_HELP: Final[str] = (
+    'people.contact input: {"people": [{"full_name": "Jane Doe", "company_domain": '
+    '"acme.com"}]}. One person and a list start the same run, up to 100 people. '
+    "Name each person with full_name, or first_name and last_name, and give a "
+    "company_domain, a company_name or a linkedin_url. ref names the person in the result, "
+    "and crm_person_id writes the email to that CRM person."
+)
+
 # The longest idempotency key a command sends. `ac-python-api` names the same
 # number in `src/shared/idempotency.py`, and every route that reads the header
 # refuses one character more. A smaller number here refuses a key the API

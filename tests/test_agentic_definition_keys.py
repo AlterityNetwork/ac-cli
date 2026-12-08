@@ -70,6 +70,26 @@ def test_the_input_help_names_the_company_search_exclude_filter():
         assert word in COMPANY_INPUT_HELP
 
 
+def test_runs_start_by_key_sends_a_people_contact_list_unchanged(invoke, mock_api):
+    route = mock_api.post(RUNS).respond(200, json={**SAMPLE_RUN, "outcome": "started"})
+    value = {"people": [{"full_name": "Jane Doe", "company_domain": "acme.com"}]}
+
+    result = invoke(
+        ["agentic", "runs", "start", "--key", "people.contact", "--input", json.dumps(value), "--json"]
+    )  # fmt: skip
+
+    assert result.exit_code == 0, result.output
+    body = json.loads(route.calls[0].request.content)
+    assert (body["key"], body["input"]) == ("people.contact", value)
+
+
+def test_the_input_help_names_the_people_contact_input():
+    from ac_cli.commands._helpers import PEOPLE_CONTACT_INPUT_HELP
+
+    for word in ("people.contact", "people", "company_domain", "linkedin_url", "100"):
+        assert word in PEOPLE_CONTACT_INPUT_HELP
+
+
 def test_runs_start_by_key_mints_a_delivery_key_when_none_is_given(invoke, mock_api):
     route = mock_api.post(RUNS).respond(200, json={**SAMPLE_RUN, "outcome": "started"})
 

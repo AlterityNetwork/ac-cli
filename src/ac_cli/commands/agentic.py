@@ -44,6 +44,7 @@ from ac_cli.client import get_api_client
 from ac_cli.commands._helpers import (
     COMPANY_INPUT_HELP,
     JSON_OPTION,
+    PEOPLE_CONTACT_INPUT_HELP,
     SIGNALS_INPUT_HELP,
     _api_request,
     _handle_connection_error,
@@ -233,7 +234,8 @@ def runs_start(
         None,
         "--input",
         help=f"Input JSON string. With --key signals.search: {SIGNALS_INPUT_HELP} "
-        f"With --key company.search: {COMPANY_INPUT_HELP}",
+        f"With --key company.search: {COMPANY_INPUT_HELP} "
+        f"With --key people.contact: {PEOPLE_CONTACT_INPUT_HELP}",
     ),
     idempotency_key: str | None = typer.Option(
         None,
