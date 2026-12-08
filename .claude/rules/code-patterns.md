@@ -48,6 +48,7 @@ paths:
   - `_ONBOARDING = f"{_ADMIN}/onboarding"` in `admin/onboarding.py`
   - `_OUTREACH = "/api/v1/agentic/outreach"` in `outreach/__init__.py`
   - `_PLAYBOOKS = "/api/v1/playbooks"` in `sequences/playbooks.py` (top-level since ENG-592)
+  - `_PEOPLE_CONTACT = "/api/v1/people-contact"` in `agentic.py`
   - `_PROFILES = "/api/v1/profiles"` in `profiles.py`
   - `_PROSPECTS = "/api/v1/agentic/prospects"` in `prospects/__init__.py`
   - `_RESOURCES = "/api/v1/resources"` in `resources.py`

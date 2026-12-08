@@ -67,6 +67,7 @@ PATH_CONSTANTS: dict[str, str] = {
     "_BASE": "/api/v1/admin/searches",
     "_BATTLECARDS": "/api/v1/battlecards",
     "_PLAYBOOKS": "/api/v1/playbooks",
+    "_PEOPLE_CONTACT": "/api/v1/people-contact",
 }
 
 # API endpoints intentionally not covered by the CLI.
