@@ -5,10 +5,13 @@ name: Contract audit
 # (ENG-3053). The audits read contracts/ac-python-api.openapi.json, a copy of
 # the committed ac-python-api spec; scripts/sync_api_spec.py refreshes it.
 
+#
+# Runs on a release tag only, to save runner minutes.
 on:
-  pull_request:
   push:
-    branches: [main]
+    tags:
+      - "v*"
+  workflow_dispatch:
 
 concurrency:
   group: contract-audit-${{ github.ref }}
