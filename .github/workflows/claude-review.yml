@@ -2,10 +2,9 @@ name: Claude Code Review
 
 on:
   pull_request:
-    # synchronize = new commits pushed to the PR branch, so a fix push
-    # auto-triggers a fresh review (no @claude needed); @claude still works
-    # for on-demand re-reviews.
-    types: [opened, reopened, ready_for_review, synchronize]
+    # No synchronize, to save runner minutes: a push to the PR branch does not
+    # start a review. Comment "@claude" on the PR to review the latest commit.
+    types: [opened, reopened, ready_for_review]
   issue_comment:
     types: [created]
 
