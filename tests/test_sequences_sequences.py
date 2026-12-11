@@ -331,7 +331,7 @@ def test_sequences_outputs_has_no_paging_options(invoke, mock_api):
 
 def test_sequences_generate_drafts(invoke, mock_api):
     mock_api.post("/api/v1/sequences/sequences/seq-1/steps/step-1/generate-drafts").respond(
-        202, json={"run_id": "run-1", "status": "queued"}
+        202, json={"workflow_run_id": "run-1", "status": "queued"}
     )
     result = invoke(
         [
@@ -345,7 +345,8 @@ def test_sequences_generate_drafts(invoke, mock_api):
         ]
     )
     assert result.exit_code == 0
-    assert "queued" in result.output.lower() or "run-1" in result.output
+    assert "run=run-1" in result.output
+    assert "status=queued" in result.output
 
 
 def test_sequences_for_prospect(invoke, mock_api):

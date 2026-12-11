@@ -27,7 +27,6 @@ paths:
   - `_AGENTIC = "/api/v1/agentic"` in `agentic.py`
   - `_ANALYTICS = "/api/v1/analytics"` in `analytics.py`
   - `_APPS = "/api/v1/orgs"` in `apps.py`
-  - `_BASE = f"{_ADMIN}/searches"` in `admin/searches.py`
   - `_BATTLECARDS = "/api/v1/battlecards"` in `sequences/battlecards.py` (top-level since ENG-592)
   - `_CONVERSATIONS = "/api/v1/agentic/conversations"` in `conversations/__init__.py`
   - `_COPILOTS = f"{_ADMIN}/copilots"` in `admin/copilots.py`

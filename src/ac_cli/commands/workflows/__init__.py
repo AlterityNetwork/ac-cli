@@ -1,4 +1,4 @@
-"""Workflow commands: runs, presets, csv-parse, csv-parse-people, csv-check."""
+"""Workflow commands: csv-parse, csv-parse-people, csv-check."""
 
 from __future__ import annotations
 
@@ -11,8 +11,7 @@ from rich import print as rprint
 from ac_cli.client import get_api_client
 from ac_cli.commands._helpers import (
     JSON_OPTION,
-    _api_request,  # noqa: F401
-    _build_body,  # noqa: F401
+    _api_request,
     _handle_connection_error,
     _handle_error,
     refuse_local,
@@ -206,16 +205,3 @@ def csv_parse_people(
         title=f"Parsed People ({len(people)})",
     )
     _print_upload(data)
-
-
-# -- Register sub-command groups from submodules ------------------------------
-
-from ac_cli.commands.workflows.presets import presets_app  # noqa: E402
-from ac_cli.commands.workflows.run_companies import run_companies_app  # noqa: E402
-from ac_cli.commands.workflows.run_people import run_people_app  # noqa: E402
-from ac_cli.commands.workflows.runs import runs_app  # noqa: E402
-
-app.add_typer(runs_app, name="runs")
-app.add_typer(presets_app, name="presets")
-app.add_typer(run_companies_app, name="run-companies")
-app.add_typer(run_people_app, name="run-people")

@@ -570,24 +570,6 @@
     "reason": "Read existed when the response audit landed (ENG-3053); the route does not return this key, so the CLI shows a blank or '?'. Fix the read, then remove this entry."
   },
   {
-    "method": "GET",
-    "path": "/api/v1/workflows/{id}/runs",
-    "key": "created_at",
-    "reason": "Read existed when the response audit landed (ENG-3053); the route does not return this key, so the CLI shows a blank or '?'. Fix the read, then remove this entry."
-  },
-  {
-    "method": "GET",
-    "path": "/api/v1/workflows/{id}/runs/{id}",
-    "key": "error",
-    "reason": "Read existed when the response audit landed (ENG-3053); the route does not return this key, so the CLI shows a blank or '?'. Fix the read, then remove this entry."
-  },
-  {
-    "method": "GET",
-    "path": "/api/v1/workflows/{id}/runs/{id}/logs",
-    "key": "level",
-    "reason": "Read existed when the response audit landed (ENG-3053); the route does not return this key, so the CLI shows a blank or '?'. Fix the read, then remove this entry."
-  },
-  {
     "method": "POST",
     "path": "/api/v1/crm/communications/generate-draft",
     "key": "content",
@@ -651,12 +633,6 @@
     "method": "POST",
     "path": "/api/v1/sequences/sequences/{id}/impact-preview",
     "key": "pending_drafts",
-    "reason": "Read existed when the response audit landed (ENG-3053); the route does not return this key, so the CLI shows a blank or '?'. Fix the read, then remove this entry."
-  },
-  {
-    "method": "POST",
-    "path": "/api/v1/sequences/sequences/{id}/steps/{id}/generate-drafts",
-    "key": "run_id",
     "reason": "Read existed when the response audit landed (ENG-3053); the route does not return this key, so the CLI shows a blank or '?'. Fix the read, then remove this entry."
   },
   {

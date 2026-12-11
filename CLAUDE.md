@@ -18,7 +18,7 @@ uv sync                    # Install all dependencies, dev group included (pytes
 | `sequences` | Sequences (incl. lifecycle), steps, recipients, outbox, playbooks, battlecards, inbox |
 | `files` | Image upload/delete |
 | `inbox` | Inbox: one row per person on email and LinkedIn, Sent, Drafts and Scheduled views, reply, new message, AI draft, done, read state, intent, counts |
-| `workflows` | Runs, presets, csv-parse, csv-check |
+| `workflows` | csv-parse, csv-parse-people, csv-check |
 | `apps` | Organization app install/config |
 | `settings` | Organization settings: the copilot approval framework, targeting, the Company dossier, your memory lines and the suggestions learned from your edits |
 | `agentic` | Agentic platform: runs, definitions, tools, approvals, conversations, prospects, saved-searches, outreach, triggers, policies, connections, limits, people, contact (work-email lookups) |
