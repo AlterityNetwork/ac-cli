@@ -103,12 +103,7 @@ OUT_OF_SCOPE: set[tuple[str, str]] = {
     ("POST", "/api/v1/test/cleanup-launchpad"),
     # ENG-794: e2e-only notification trigger for two-context SSE Playwright spec.
     ("POST", "/api/v1/test/seed-notification"),
-    # e2e-only headhunter fixture seed/cleanup used by Playwright runs.
-    ("POST", "/api/v1/test/seed-headhunter"),
-    ("POST", "/api/v1/test/cleanup-headhunter"),
-    # ENG-1137: e2e/QA-only Sonar + Sequences installed-app fixture seed/cleanup.
-    ("POST", "/api/v1/test/seed-sonar"),
-    ("POST", "/api/v1/test/cleanup-sonar"),
+    # ENG-1137: e2e/QA-only Sequences installed-app fixture seed/cleanup.
     ("POST", "/api/v1/test/seed-sequences"),
     ("POST", "/api/v1/test/cleanup-sequences"),
     # ENG-1763: QA-only stale artifact cleanup for nightly staging runs.
