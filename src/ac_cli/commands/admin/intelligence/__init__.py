@@ -41,11 +41,6 @@ def _list_params(query, sort, order, limit, offset, **filters) -> dict:
     return params
 
 
-def _write_body(**fields) -> dict:
-    """Build a request body from the provided (non-None) option values."""
-    return {k: v for k, v in fields.items() if v is not None}
-
-
 # -- Register sub-command groups from submodules ------------------------------
 # Imported last: each submodule imports the app + helpers defined above.
 

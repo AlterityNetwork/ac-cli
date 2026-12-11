@@ -145,6 +145,37 @@ class TestKeyResolution:
         assert call.query_keys == {"view", "sequence", "since"}
         assert call.unresolved == []
 
+    def test_a_dict_comprehension_over_constant_pairs_gives_its_keys(self, tmp_path: Path) -> None:
+        call = _call(
+            tmp_path,
+            """
+            def _body(name, goal):
+                return {
+                    key: value
+                    for key, value in (("name", name), ("goal", goal))
+                    if value is not None
+                }
+
+            def go(name, goal):
+                _api_request("post", f"{_CRM}/companies", json=_body(name, goal))
+            """,
+        )
+        assert call.body_keys == {"name", "goal"}
+        assert call.unresolved == []
+
+    def test_a_dict_comprehension_over_a_computed_iterable_is_unresolved(
+        self, tmp_path: Path
+    ) -> None:
+        call = _call(
+            tmp_path,
+            """
+            def go(fields):
+                body = {key: value for key, value in fields.items()}
+                _api_request("post", f"{_CRM}/companies", json=body)
+            """,
+        )
+        assert call.unresolved == ["json=body"]
+
     def test_a_helper_that_returns_a_dict_is_followed(self, tmp_path: Path) -> None:
         call = _call(
             tmp_path,

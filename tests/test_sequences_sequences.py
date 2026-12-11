@@ -49,6 +49,16 @@ def test_sequences_get(invoke, mock_api):
     assert "Skip Non-Working Days: True" in result.output
 
 
+def test_sequences_get_prints_the_step_type_the_api_returns(invoke, mock_api):
+    steps = [{"id": "step-1", "step_order": 1, "type": "delay"}]
+    mock_api.get("/api/v1/sequences/sequences/seq-1").respond(
+        200, json={**SAMPLE_SEQUENCE, "steps": steps}
+    )
+    result = invoke(["sequences", "sequences", "get", "seq-1"])
+    assert result.exit_code == 0
+    assert "delay" in result.output
+
+
 def test_sequences_get_json(invoke, mock_api):
     mock_api.get("/api/v1/sequences/sequences/seq-1").respond(200, json=SAMPLE_SEQUENCE)
     result = invoke(["sequences", "sequences", "get", "seq-1", "--json"])

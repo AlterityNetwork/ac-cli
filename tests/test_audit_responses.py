@@ -55,6 +55,24 @@ SPEC = {
                 }
             }
         },
+        "/api/v1/crm/either": {
+            "get": {
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "anyOf": [
+                                        {"$ref": "#/components/schemas/Full"},
+                                        {"$ref": "#/components/schemas/Compact"},
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/crm/loose": {
             "get": {
                 "responses": {
@@ -79,6 +97,11 @@ SPEC = {
                 "type": "object",
                 "properties": {"id": {"type": "string"}, "name": {"type": "string"}},
             },
+            "Full": {
+                "type": "object",
+                "properties": {"id": {"type": "string"}, "name": {"type": "string"}},
+            },
+            "Compact": {"type": "object", "properties": {"id": {"type": "string"}}},
             "Page": {
                 "type": "object",
                 "properties": {
@@ -122,6 +145,30 @@ class TestDirectReads:
             """,
         )
         assert findings == []
+
+
+class TestUnionResponses:
+    def test_a_key_of_any_union_branch_passes(self, tmp_path: Path) -> None:
+        findings, _ = _findings(
+            tmp_path,
+            """
+            def get():
+                data = _api_request("get", f"{_CRM}/either").json()
+                print(data["id"], data["name"])
+            """,
+        )
+        assert findings == []
+
+    def test_a_key_no_union_branch_returns_is_a_finding(self, tmp_path: Path) -> None:
+        findings, _ = _findings(
+            tmp_path,
+            """
+            def get():
+                data = _api_request("get", f"{_CRM}/either").json()
+                print(data["missing"])
+            """,
+        )
+        assert [(f.kind, f.keys) for f in findings] == [("RESP-KEY", ["missing"])]
 
 
 class TestListsAndTables:
