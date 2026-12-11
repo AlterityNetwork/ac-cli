@@ -82,7 +82,7 @@ def sequences_get(
             steps,
             [
                 ("step_order", "Order"),
-                ("step_type", "Type"),
+                ("type", "Type"),
                 ("id", "ID"),
             ],
         )

@@ -5,7 +5,7 @@ import json
 SAMPLE_STEP = {
     "id": "step-1",
     "sequence_id": "seq-1",
-    "step_type": "message",
+    "type": "message",
     "step_order": 1,
     "message_template": "Hi {{name}}",
     "prompt": None,
@@ -29,7 +29,7 @@ def test_steps_create(invoke, mock_api):
         ]
     )
     assert result.exit_code == 0
-    assert "Created step" in result.output
+    assert "Created step: message (step-1)" in result.output
 
 
 def test_steps_create_json(invoke, mock_api):
@@ -37,7 +37,7 @@ def test_steps_create_json(invoke, mock_api):
     result = invoke(["sequences", "steps", "create", "seq-1", "--type", "message", "--json"])
     assert result.exit_code == 0
     parsed = json.loads(result.output)
-    assert parsed["step_type"] == "message"
+    assert parsed["type"] == "message"
 
 
 def test_steps_update(invoke, mock_api):
@@ -171,7 +171,7 @@ def test_steps_create_sends_the_linkedin_execution_fields(invoke, mock_api):
     """An automated LinkedIn step names its subtype, its execution and how
     long it waits for the acceptance."""
     route = mock_api.post("/api/v1/sequences/sequences/seq-1/steps").respond(
-        201, json={**SAMPLE_STEP, "step_type": "task"}
+        201, json={**SAMPLE_STEP, "type": "task"}
     )
     result = invoke(
         [
@@ -220,7 +220,7 @@ def test_steps_update_sends_the_linkedin_execution_fields(invoke, mock_api):
 
 def test_steps_create_sends_the_hold_for_the_acceptance(invoke, mock_api):
     route = mock_api.post("/api/v1/sequences/sequences/seq-1/steps").respond(
-        201, json={**SAMPLE_STEP, "step_type": "task"}
+        201, json={**SAMPLE_STEP, "type": "task"}
     )
     result = invoke(
         [

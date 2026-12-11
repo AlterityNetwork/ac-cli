@@ -12,13 +12,13 @@ import typer
 from ac_cli.commands._helpers import (
     JSON_OPTION,
     _api_request,
+    _build_body,
     set_json_mode,
     should_skip_confirm,
 )
 from ac_cli.commands.admin.intelligence import (
     _INTEL,
     _list_params,
-    _write_body,
     companies_app,
 )
 from ac_cli.formatting import print_detail, print_json, print_table
@@ -137,7 +137,7 @@ def companies_create(
 ) -> None:
     """Create an intel company (at least one of name/domain/linkedin required)."""
     set_json_mode(json_output)
-    body = _write_body(
+    body = _build_body(
         name=name,
         domain=domain,
         website=website,
@@ -172,7 +172,7 @@ def companies_update(
 ) -> None:
     """Update an intel company (only provided fields change)."""
     set_json_mode(json_output)
-    body = _write_body(
+    body = _build_body(
         name=name,
         domain=domain,
         website=website,

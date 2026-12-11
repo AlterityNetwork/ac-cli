@@ -12,13 +12,13 @@ import typer
 from ac_cli.commands._helpers import (
     JSON_OPTION,
     _api_request,
+    _build_body,
     set_json_mode,
     should_skip_confirm,
 )
 from ac_cli.commands.admin.intelligence import (
     _INTEL,
     _list_params,
-    _write_body,
     sources_app,
 )
 from ac_cli.formatting import print_detail, print_json, print_table
@@ -99,7 +99,7 @@ def sources_create(
 ) -> None:
     """Create an intel source (manual provenance entry)."""
     set_json_mode(json_output)
-    body = _write_body(provider=provider, kind=kind, ref=ref, cost_usd=cost_usd)
+    body = _build_body(provider=provider, kind=kind, ref=ref, cost_usd=cost_usd)
     resp = _api_request("post", f"{_INTEL}/sources", json=body)
     data = resp.json()
     if json_output:
@@ -120,7 +120,7 @@ def sources_update(
 ) -> None:
     """Update an intel source. The pre-image is written to the admin audit log."""
     set_json_mode(json_output)
-    body = _write_body(provider=provider, kind=kind, ref=ref, cost_usd=cost_usd)
+    body = _build_body(provider=provider, kind=kind, ref=ref, cost_usd=cost_usd)
     if not body:
         typer.echo("No fields to update")
         raise typer.Exit(1)

@@ -133,6 +133,8 @@ class _Resolver:
                 else:
                     result.keys.add(keyword.arg)
             return result
+        if isinstance(node, ast.DictComp):
+            return self._comprehension_keys(node)
         if isinstance(node, ast.IfExp):
             result.merge(self.keys(node.body, seen))
             result.merge(self.keys(node.orelse, seen))
@@ -148,6 +150,16 @@ class _Resolver:
             marker = f"def {node.func.id}"
             if helper is not None and marker not in seen:
                 return self._helper_keys(helper, seen | {marker})
+        result.complete = False
+        return result
+
+    def _comprehension_keys(self, node: ast.DictComp) -> _Keys:
+        """Reads the keys of `{key: value for key, value in (("a", a),) if ...}`."""
+        if isinstance(node.key, ast.Name) and len(node.generators) == 1:
+            keys = _loop_constants(node.generators[0], node.key.id)
+            if keys is not None:
+                return keys
+        result = _Keys()
         result.complete = False
         return result
 
@@ -242,7 +254,7 @@ def _constant_key(node: ast.AST) -> _Keys:
     return result
 
 
-def _loop_constants(loop: ast.For, name: str) -> _Keys | None:
+def _loop_constants(loop: ast.For | ast.comprehension, name: str) -> _Keys | None:
     """Reads the constant values one loop variable takes.
 
     Returns:

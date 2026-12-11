@@ -235,15 +235,36 @@ def _success_schema(spec: dict, operation: dict) -> dict | None:
 
 
 def _without_null(spec: dict, schema: dict) -> dict | None:
-    """The schema, with an `anyOf` of one type and null reduced to that type."""
+    """The schema, with an `anyOf` of one type and null reduced to that type.
+
+    An `anyOf` of several object types reduces to one object that holds every
+    property of the branches. A property two branches type differently keeps no
+    sub-schema, so a read below it stays unresolved.
+    """
     schema = _deref(spec, schema)
     for combinator in ("anyOf", "oneOf"):
         if combinator in schema:
             options = [
                 _deref(spec, o) for o in schema[combinator] if _deref(spec, o).get("type") != "null"
             ]
-            return options[0] if len(options) == 1 else None
+            if len(options) == 1:
+                return options[0]
+            return _merged_object(options)
     return schema
+
+
+def _merged_object(options: list[dict]) -> dict | None:
+    """One object schema with the properties of every branch, or None."""
+    if not options or any(
+        not o.get("properties") or o.get("additionalProperties") or o.get("type") != "object"
+        for o in options
+    ):
+        return None
+    merged: dict[str, dict] = {}
+    for option in options:
+        for name, sub in option["properties"].items():
+            merged[name] = {} if name in merged and merged[name] != sub else sub
+    return {"type": "object", "properties": merged}
 
 
 def _schema_at(spec: dict, root: dict, place: _Path) -> dict | None:

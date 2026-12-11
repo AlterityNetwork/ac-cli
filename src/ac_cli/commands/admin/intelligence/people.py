@@ -12,13 +12,13 @@ import typer
 from ac_cli.commands._helpers import (
     JSON_OPTION,
     _api_request,
+    _build_body,
     set_json_mode,
     should_skip_confirm,
 )
 from ac_cli.commands.admin.intelligence import (
     _INTEL,
     _list_params,
-    _write_body,
     people_app,
 )
 from ac_cli.formatting import print_detail, print_json, print_table
@@ -125,7 +125,7 @@ def people_create(
 ) -> None:
     """Create an intel person (linkedin_url required)."""
     set_json_mode(json_output)
-    body = _write_body(
+    body = _build_body(
         linkedin_url=linkedin_url,
         full_name=full_name,
         current_title=current_title,
@@ -157,7 +157,7 @@ def people_update(
 ) -> None:
     """Update an intel person (only provided fields change)."""
     set_json_mode(json_output)
-    body = _write_body(
+    body = _build_body(
         linkedin_url=linkedin_url,
         full_name=full_name,
         current_title=current_title,

@@ -80,9 +80,7 @@ def steps_create(
         print_json(data)
     else:
         rprint(
-            styled(
-                "[green]Created step:[/green] {} ({})", data.get("step_type", step_type), data["id"]
-            )
+            styled("[green]Created step:[/green] {} ({})", data.get("type", step_type), data["id"])
         )
 
 

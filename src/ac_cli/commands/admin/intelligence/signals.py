@@ -16,6 +16,7 @@ import typer
 from ac_cli.commands._helpers import (
     JSON_OPTION,
     _api_request,
+    _build_body,
     refuse_local,
     set_json_mode,
     should_skip_confirm,
@@ -23,7 +24,6 @@ from ac_cli.commands._helpers import (
 from ac_cli.commands.admin.intelligence import (
     _INTEL,
     _list_params,
-    _write_body,
     signals_app,
 )
 from ac_cli.formatting import print_detail, print_json, print_table
@@ -147,7 +147,7 @@ def signals_create(
 ) -> None:
     """Create an intel signal. The dedup key is derived server-side."""
     set_json_mode(json_output)
-    body = _write_body(
+    body = _build_body(
         subject_type=subject_type,
         subject_id=subject_id,
         signal_type=signal_type,
