@@ -486,7 +486,7 @@ def sequences_generate_drafts(
         rprint(
             styled(
                 "[green]Queued draft generation:[/green] run={} status={}",
-                data.get("run_id", "?"),
+                data.get("workflow_run_id", "?"),
                 data.get("status", "?"),
             )
         )
