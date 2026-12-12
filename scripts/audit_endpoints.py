@@ -73,9 +73,6 @@ OUT_OF_SCOPE: set[tuple[str, str]] = {
     # Frontend-only selection bridge: resolves frozen Company Search rows to
     # CRM ids before the existing list and mark-actioned routes are called.
     ("POST", "/api/v1/agentic/runs/companies/materialize"),
-    # Frontend-only UI state: CRM surfaces poll this for the per-company
-    # "Headhunter search in progress" indicator; not a CLI workflow.
-    ("GET", "/api/v1/workflows/headhunter/active-runs"),
     # Frontend-only widget composition: batches the Launchpad's per-saved-search
     # prospect windows into one request. `agentic prospects list
     # --saved-search-id` covers the same data one search at a time.
@@ -108,7 +105,6 @@ OUT_OF_SCOPE: set[tuple[str, str]] = {
     ("POST", "/api/v1/test/cleanup-qa-artifacts"),
     ("POST", "/api/v1/organizations/scrape-website-stream"),
     ("GET", "/api/v1/sequences/sequences/{id}/step-stats/stream"),
-    ("GET", "/api/v1/workflows/{id}/runs/{id}/events"),
     # SSE stream — frontend-only consumer (ENG-769)
     ("GET", "/api/v1/notifications/stream"),
     # SSE stream of inbox thread changes. Only the frontend reads it.
@@ -126,7 +122,7 @@ OUT_OF_SCOPE: set[tuple[str, str]] = {
     # wrote, whatever the stream delivered. This one never closes on content
     # either, so a CLI command would hold until the connection bound.
     ("GET", "/api/v1/agentic/conversations/{id}/stream"),
-    # Frontend-only UI state: the buttons the empty Sonar chat shows. A CLI
+    # Frontend-only UI state: the buttons the empty agentic chat shows. A CLI
     # user types the request, so a list of suggested requests serves no
     # command.
     ("GET", "/api/v1/agentic/conversations/draft-suggestions"),
