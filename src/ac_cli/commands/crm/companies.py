@@ -524,7 +524,7 @@ def companies_mark_actioned(
 
     Stamps approved_by / approved_at on each company; with --note, also
     writes a crm_activities row (type=note, source_app=manual) per company.
-    Backs the Actioned button in Sonar (legacy) and Company Search.
+    Backs the Actioned button in Company Search.
     """
     set_json_mode(json_output)
     id_list = _split_ids(ids)
