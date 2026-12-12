@@ -27,5 +27,5 @@ paths:
 - **Note on 401 tests**: The httpx client auto-refreshes tokens on 401, triggering a Supabase call. Use 403 instead for auth error tests, or mock the Supabase refresh endpoint. See `test_agent_features.py` for examples.
 
 ## Test File Naming
-- `test_<domain>_<group>.py` for crm, sequences, workflows and admin (`test_crm_companies.py`). `test_<domain>.py` for single-file domains (`test_apps.py`).
+- `test_<domain>_<group>.py` for crm, sequences, workflows and admin (`test_crm_companies.py`). `test_<domain>.py` for single-file domains (`test_nylas.py`).
 - `test_agent_features.py` covers JSON errors, exit codes, `health --json`, `whoami --json` and `AC_YES`.

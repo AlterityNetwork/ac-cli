@@ -19,11 +19,10 @@ uv sync                    # Install all dependencies, dev group included (pytes
 | `files` | Image upload/delete |
 | `inbox` | Inbox: one row per person on email and LinkedIn, Sent, Drafts and Scheduled views, reply, new message, AI draft, done, read state, intent, counts |
 | `workflows` | csv-parse, csv-parse-people, csv-check |
-| `apps` | Organization app install/config |
 | `settings` | Organization settings: the copilot approval framework, targeting, the Company dossier, your memory lines and the suggestions learned from your edits |
 | `agentic` | Agentic platform: runs, definitions, tools, approvals, conversations, prospects, saved-searches, outreach, triggers, policies, connections, limits, people, contact (work-email lookups) |
 | `analytics` | Customer-facing organization analytics: the overview, and the replies by category |
-| `admin` | Users, orgs, queues, demo, onboarding, copilots, app-usage, ai-usage, platform-activity, legal-docs, resources, apps, subscriptions, billing (incl. credit top-ups and credit usage), subscription-plans, entitlement-grants, credit-prices, limit-overrides (super admin) |
+| `admin` | Users, orgs, queues, demo, onboarding, copilots, app-usage, ai-usage, platform-activity, legal-docs, resources, subscriptions, billing (incl. credit top-ups and credit usage), subscription-plans, entitlement-grants, credit-prices, limit-overrides (super admin) |
 | `profiles` | User profile (incl. set-organization, set-password, subscription) |
 | `resources` | Knowledge base resource management |
 | `styles` | Writing styles |
@@ -34,7 +33,6 @@ uv sync                    # Install all dependencies, dev group included (pytes
 | `env` | Environment switching (local, staging, production) |
 | `legal-docs` | Legal document retrieval and acceptance |
 | `tos` | Terms of service config, status, acceptance |
-| `marketplace` | App marketplace browsing and developer listing |
 | `network` | Referrals, news, Slack invites |
 | `onboarding` | Managed onboarding config and completion |
 | `launchpad` | Signal-feed preferences, companies cleared from the feed |

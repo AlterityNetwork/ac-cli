@@ -37,7 +37,6 @@ PATH_CONSTANTS: dict[str, str] = {
     "_ADMIN": "/api/v1/admin",
     "_AGENTIC": "/api/v1/agentic",
     "_ANALYTICS": "/api/v1/analytics",
-    "_APPS": "/api/v1/orgs",
     "_CONVERSATIONS": "/api/v1/agentic/conversations",
     "_CRM": "/api/v1/crm",
     "_COPILOTS": "/api/v1/admin/copilots",
@@ -49,7 +48,6 @@ PATH_CONSTANTS: dict[str, str] = {
     "_LAUNCHPAD": "/api/v1/launchpad",
     "_LEGAL": "/api/v1/legal-documents",
     "_MERGE": "/api/v1/crm/companies/merge",
-    "_MKT": "/api/v1/marketplace",
     "_NET": "/api/v1/network",
     "_NOTIFICATIONS": "/api/v1/notifications",
     "_NYLAS": "/api/v1/nylas",
@@ -145,7 +143,9 @@ OUT_OF_SCOPE: set[tuple[str, str]] = {
     ("PATCH", "/api/v1/playbooks/{id}"),
     ("DELETE", "/api/v1/playbooks/{id}"),
     ("POST", "/api/v1/playbooks/{id}/duplicate"),
+    # App usage events and workflow provisioning: the web app calls them.
     ("POST", "/api/v1/orgs/{id}/apps/{id}/ensure-workflow"),
+    ("POST", "/api/v1/orgs/{id}/apps/{id}/events"),
     # Non-versioned roots (CLI uses /health directly, not via API_V1)
     ("GET", "/"),
     ("GET", "/health"),
