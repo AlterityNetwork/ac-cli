@@ -143,7 +143,8 @@ OUT_OF_SCOPE: set[tuple[str, str]] = {
     ("PATCH", "/api/v1/playbooks/{id}"),
     ("DELETE", "/api/v1/playbooks/{id}"),
     ("POST", "/api/v1/playbooks/{id}/duplicate"),
-    # App usage events and workflow provisioning: the web app calls them.
+    # Product list, usage events and workflow provisioning: the web app calls them.
+    ("GET", "/api/v1/orgs/{id}/apps"),
     ("POST", "/api/v1/orgs/{id}/apps/{id}/ensure-workflow"),
     ("POST", "/api/v1/orgs/{id}/apps/{id}/events"),
     # Non-versioned roots (CLI uses /health directly, not via API_V1)
