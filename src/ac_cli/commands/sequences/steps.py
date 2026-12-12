@@ -211,7 +211,7 @@ def steps_stats(
         print_json(data)
         return
 
-    items = data if isinstance(data, list) else data.get("data", [])
+    items = data.get("steps", [])
     if not items:
         rprint("[dim]No step statistics available.[/dim]")
         return
@@ -221,10 +221,10 @@ def steps_stats(
         [
             ("step_order", "Order"),
             ("step_type", "Type"),
-            ("total", "Total"),
-            ("sent", "Sent"),
-            ("replied", "Replied"),
-            ("bounced", "Bounced"),
+            ("recipients_total", "Recipients"),
+            ("recipients_sent", "Sent"),
+            ("recipients_failed", "Failed"),
+            ("messages_sent", "Messages"),
         ],
         title="Step Statistics",
     )

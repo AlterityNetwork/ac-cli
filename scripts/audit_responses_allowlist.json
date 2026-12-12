@@ -541,12 +541,6 @@
   },
   {
     "method": "GET",
-    "path": "/api/v1/sequences/sequences/{id}/step-stats",
-    "key": "data",
-    "reason": "Read existed when the response audit landed (ENG-3053); the route does not return this key, so the CLI shows a blank or '?'. Fix the read, then remove this entry."
-  },
-  {
-    "method": "GET",
     "path": "/api/v1/tos/config",
     "key": "embed_url",
     "reason": "Read existed when the response audit landed (ENG-3053); the route does not return this key, so the CLI shows a blank or '?'. Fix the read, then remove this entry."

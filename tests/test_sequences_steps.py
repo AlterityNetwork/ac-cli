@@ -90,51 +90,52 @@ def test_steps_reorder_json(invoke, mock_api):
     assert parsed["reordered"] is True
 
 
-def test_steps_stats(invoke, mock_api):
-    stats = [
+STATS = {
+    "sequence_id": "seq-1",
+    "steps": [
         {
+            "step_id": "s1",
             "step_order": 1,
             "step_type": "message",
-            "total": 50,
-            "sent": 48,
-            "replied": 12,
-            "bounced": 2,
+            "recipients_total": 50,
+            "recipients_sent": 48,
+            "recipients_failed": 2,
+            "messages_sent": 48,
         },
         {
+            "step_id": "s2",
             "step_order": 2,
-            "step_type": "message",
-            "total": 40,
-            "sent": 38,
-            "replied": 8,
-            "bounced": 2,
+            "step_type": "delay",
+            "recipients_total": 40,
+            "recipients_sent": 38,
+            "recipients_failed": 0,
+            "messages_sent": 0,
         },
-    ]
-    mock_api.get("/api/v1/sequences/sequences/seq-1/step-stats").respond(200, json=stats)
+    ],
+}
+
+
+def test_steps_stats(invoke, mock_api):
+    mock_api.get("/api/v1/sequences/sequences/seq-1/step-stats").respond(200, json=STATS)
     result = invoke(["sequences", "steps", "stats", "seq-1"])
     assert result.exit_code == 0
     assert "Step Statistics" in result.output
+    assert "delay" in result.output
+    assert "50" in result.output
 
 
 def test_steps_stats_json(invoke, mock_api):
-    stats = [
-        {
-            "step_order": 1,
-            "step_type": "message",
-            "total": 50,
-            "sent": 48,
-            "replied": 12,
-            "bounced": 2,
-        }
-    ]
-    mock_api.get("/api/v1/sequences/sequences/seq-1/step-stats").respond(200, json=stats)
+    mock_api.get("/api/v1/sequences/sequences/seq-1/step-stats").respond(200, json=STATS)
     result = invoke(["sequences", "steps", "stats", "seq-1", "--json"])
     assert result.exit_code == 0
     parsed = json.loads(result.output)
-    assert parsed[0]["total"] == 50
+    assert parsed["steps"][0]["recipients_total"] == 50
 
 
 def test_steps_stats_empty(invoke, mock_api):
-    mock_api.get("/api/v1/sequences/sequences/seq-1/step-stats").respond(200, json=[])
+    mock_api.get("/api/v1/sequences/sequences/seq-1/step-stats").respond(
+        200, json={"sequence_id": "seq-1", "steps": []}
+    )
     result = invoke(["sequences", "steps", "stats", "seq-1"])
     assert result.exit_code == 0
     assert "No step statistics" in result.output
