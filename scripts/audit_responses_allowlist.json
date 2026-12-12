@@ -337,24 +337,6 @@
   },
   {
     "method": "GET",
-    "path": "/api/v1/marketplace/apps/{id}",
-    "key": "developer_name",
-    "reason": "Read existed when the response audit landed (ENG-3053); the route does not return this key, so the CLI shows a blank or '?'. Fix the read, then remove this entry."
-  },
-  {
-    "method": "GET",
-    "path": "/api/v1/marketplace/developers",
-    "key": "app_count",
-    "reason": "Read existed when the response audit landed (ENG-3053); the route does not return this key, so the CLI shows a blank or '?'. Fix the read, then remove this entry."
-  },
-  {
-    "method": "GET",
-    "path": "/api/v1/marketplace/developers",
-    "key": "name",
-    "reason": "Read existed when the response audit landed (ENG-3053); the route does not return this key, so the CLI shows a blank or '?'. Fix the read, then remove this entry."
-  },
-  {
-    "method": "GET",
     "path": "/api/v1/network/news",
     "key": "title",
     "reason": "Read existed when the response audit landed (ENG-3053); the route does not return this key, so the CLI shows a blank or '?'. Fix the read, then remove this entry."
@@ -393,42 +375,6 @@
     "method": "GET",
     "path": "/api/v1/nylas/oauth/organization/accounts",
     "key": "status",
-    "reason": "Read existed when the response audit landed (ENG-3053); the route does not return this key, so the CLI shows a blank or '?'. Fix the read, then remove this entry."
-  },
-  {
-    "method": "GET",
-    "path": "/api/v1/orgs/{id}/apps",
-    "key": "app_slug",
-    "reason": "Read existed when the response audit landed (ENG-3053); the route does not return this key, so the CLI shows a blank or '?'. Fix the read, then remove this entry."
-  },
-  {
-    "method": "GET",
-    "path": "/api/v1/orgs/{id}/apps",
-    "key": "installed_at",
-    "reason": "Read existed when the response audit landed (ENG-3053); the route does not return this key, so the CLI shows a blank or '?'. Fix the read, then remove this entry."
-  },
-  {
-    "method": "GET",
-    "path": "/api/v1/orgs/{id}/apps/{id}/configs",
-    "key": "value",
-    "reason": "Read existed when the response audit landed (ENG-3053); the route does not return this key, so the CLI shows a blank or '?'. Fix the read, then remove this entry."
-  },
-  {
-    "method": "GET",
-    "path": "/api/v1/orgs/{id}/apps/{id}/usage",
-    "key": "app_slug",
-    "reason": "Read existed when the response audit landed (ENG-3053); the route does not return this key, so the CLI shows a blank or '?'. Fix the read, then remove this entry."
-  },
-  {
-    "method": "GET",
-    "path": "/api/v1/orgs/{id}/apps/{id}/usage",
-    "key": "last_event_at",
-    "reason": "Read existed when the response audit landed (ENG-3053); the route does not return this key, so the CLI shows a blank or '?'. Fix the read, then remove this entry."
-  },
-  {
-    "method": "GET",
-    "path": "/api/v1/orgs/{id}/apps/{id}/usage",
-    "key": "total_events",
     "reason": "Read existed when the response audit landed (ENG-3053); the route does not return this key, so the CLI shows a blank or '?'. Fix the read, then remove this entry."
   },
   {

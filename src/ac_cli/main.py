@@ -10,7 +10,6 @@ from ac_cli.commands import (
     admin,
     agentic,
     analytics,
-    apps,
     auth,
     crm,
     env,
@@ -20,7 +19,6 @@ from ac_cli.commands import (
     launchpad,
     legal_documents,
     managed_onboarding,
-    marketplace,
     network,
     notifications,
     nylas,
@@ -78,7 +76,6 @@ app.add_typer(admin.app, name="admin")
 # it. The alias swap is Phase 7 of ENG-2068.
 app.add_typer(agentic.app, name="agentic")
 app.add_typer(analytics.app, name="analytics")
-app.add_typer(apps.app, name="apps")
 app.add_typer(auth.app, name="auth")
 app.add_typer(crm.app, name="crm")
 app.add_typer(env.app, name="env")
@@ -89,7 +86,6 @@ app.add_typer(inbox.app, name="inbox")
 app.add_typer(launchpad.app, name="launchpad")
 app.add_typer(legal_documents.app, name="legal-docs")
 app.add_typer(managed_onboarding.app, name="onboarding")
-app.add_typer(marketplace.app, name="marketplace")
 app.add_typer(network.app, name="network")
 app.add_typer(notifications.app, name="notifications")
 app.add_typer(nylas.app, name="nylas")

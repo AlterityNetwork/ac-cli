@@ -15,7 +15,7 @@ paths:
 - All commands use `_api_request()` helper from `commands/_helpers.py` for HTTP calls with built-in error handling
 - Use `_build_body()` helper from `commands/_helpers.py` to construct request bodies from non-None fields (handles tags splitting)
 - Package-based domains (crm, sequences, workflows, admin) have their own `__init__.py` with prefix constant and a simple callback for context initialization
-- Standalone domains (writing_styles, apps, nylas, notifications) are single-file modules with their own prefix constant and callback
+- Standalone domains (writing_styles, nylas, notifications) are single-file modules with their own prefix constant and callback
 - IDs are positional `typer.Argument()`, optional fields are `typer.Option(None, ...)`
 - Tags: accept comma-separated string on CLI, `_build_body` splits to list automatically
 - Dates: ISO format strings (`2026-03-15`)
@@ -26,7 +26,6 @@ paths:
   - `_ADMIN = "/api/v1/admin"` in `admin/__init__.py`
   - `_AGENTIC = "/api/v1/agentic"` in `agentic.py`
   - `_ANALYTICS = "/api/v1/analytics"` in `analytics.py`
-  - `_APPS = "/api/v1/orgs"` in `apps.py`
   - `_BATTLECARDS = "/api/v1/battlecards"` in `sequences/battlecards.py` (top-level since ENG-592)
   - `_CONVERSATIONS = "/api/v1/agentic/conversations"` in `conversations/__init__.py`
   - `_COPILOTS = f"{_ADMIN}/copilots"` in `admin/copilots.py`
@@ -39,7 +38,6 @@ paths:
   - `_LAUNCHPAD = "/api/v1/launchpad"` in `launchpad/__init__.py`
   - `_LEGAL = "/api/v1/legal-documents"` in `legal_documents.py`
   - `_MERGE = f"{_CRM}/companies/merge"` in `crm/merge.py`
-  - `_MKT = "/api/v1/marketplace"` in `marketplace.py`
   - `_NET = "/api/v1/network"` in `network.py`
   - `_NOTIFICATIONS = "/api/v1/notifications"` in `notifications.py`
   - `_NYLAS = "/api/v1/nylas"` in `nylas.py`
@@ -87,7 +85,6 @@ paths:
 
 ## Create and Org-Scoped Commands
 - A create command fetches `organization_id` from `/whoami` first (`_get_org_id()`).
-- `apps` commands take an optional `--org-id` and fall back to `/whoami` through `_resolve_org_id()` in `apps.py`.
 
 ## Workflow Commands
 - All workflow subcommands take `workflow_id` as their first positional argument

@@ -97,7 +97,6 @@ def cache_stats(
 
 # -- Register sub-command groups from submodules ------------------------------
 
-from ac_cli.commands.admin.admin_apps import admin_apps_app  # noqa: E402
 from ac_cli.commands.admin.admin_resources import admin_resources_app  # noqa: E402
 from ac_cli.commands.admin.agency_matching import agency_matching_app  # noqa: E402
 from ac_cli.commands.admin.ai_usage import ai_usage_app  # noqa: E402
@@ -128,7 +127,6 @@ app.add_typer(ai_usage_app, name="ai-usage")
 app.add_typer(platform_activity_app, name="platform-activity")
 app.add_typer(legal_docs_app, name="legal-docs")
 app.add_typer(admin_resources_app, name="resources")
-app.add_typer(admin_apps_app, name="apps")
 app.add_typer(subscriptions_app, name="subscriptions")
 app.add_typer(billing_app, name="billing")
 app.add_typer(subscription_plans_app, name="subscription-plans")
