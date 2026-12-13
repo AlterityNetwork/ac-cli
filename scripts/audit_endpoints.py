@@ -85,6 +85,9 @@ OUT_OF_SCOPE: set[tuple[str, str]] = {
     # the body is the whole credential. Same class as the OAuth callback below.
     ("POST", "/api/v1/onboarding/redeem"),
     ("GET", "/api/v1/nylas/oauth/callback"),
+    # ENG-3668: the web app posts the one-time token from the callback redirect
+    # with the signed-in session. `ac nylas oauth-start` users finish in the browser.
+    ("POST", "/api/v1/nylas/oauth/complete"),
     ("GET", "/api/v1/demo/nylas/account"),
     ("GET", "/api/v1/demo/nylas/messages/{id}/attachments/{id}/download"),
     ("POST", "/api/v1/demo/nylas/disconnect"),
