@@ -159,7 +159,7 @@ def test_billing_refund_partial_json(invoke, mock_api):
         ]
     )
     assert result.exit_code == 0
-    assert json.loads(result.output)["id"] == "re_2"
+    assert json.loads(result.stdout)["id"] == "re_2"
 
     body = json.loads(route.calls[0].request.content)
     assert len(body.pop("request_id")) == 36
@@ -172,6 +172,15 @@ def test_billing_refund_reuses_given_request_id(invoke, mock_api):
     result = invoke(["admin", "billing", "refund", "ch_1", "--request-id", rid, "--yes", "--json"])
     assert result.exit_code == 0
     assert json.loads(route.calls[0].request.content)["request_id"] == rid
+
+
+def test_billing_refund_json_prints_generated_request_id_to_stderr(invoke, mock_api):
+    route = mock_api.post("/api/v1/admin/billing/refunds").respond(200, json={"id": "re_4"})
+    result = invoke(["admin", "billing", "refund", "ch_1", "--yes", "--json"])
+    assert result.exit_code == 0
+    sent = json.loads(route.calls[0].request.content)["request_id"]
+    assert f"--request-id {sent}" in result.stderr
+    assert json.loads(result.stdout) == {"id": "re_4"}
 
 
 def test_billing_refund_aborted(invoke, mock_api):
