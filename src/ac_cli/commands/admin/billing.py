@@ -129,12 +129,11 @@ def billing_refund(
     if not should_skip_confirm(yes):
         label = f"{amount_cents} minor units" if amount_cents else "the full amount"
         typer.confirm(f"Refund {label} of charge {charge_id}?", abort=True)
-    if not json_output:
-        typer.echo(
-            f"Request id {request_id}. To retry without a second refund, run the "
-            f"command again with --request-id {request_id}.",
-            err=True,
-        )
+    typer.echo(
+        f"Request id {request_id}. To retry without a second refund, run the "
+        f"command again with --request-id {request_id}.",
+        err=True,
+    )
     body = _build_body(
         charge_id=charge_id,
         amount_cents=amount_cents,
