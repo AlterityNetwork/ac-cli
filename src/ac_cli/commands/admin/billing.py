@@ -115,15 +115,32 @@ def billing_refund(
         "--reason",
         help="duplicate | fraudulent | requested_by_customer",
     ),
+    request_id: str | None = typer.Option(
+        None,
+        "--request-id",
+        help="UUID that keys the Stripe call; repeat it to retry without a second refund",
+    ),
     yes: bool = typer.Option(False, "--yes", "-y", help="Skip confirmation"),
     json_output: bool = JSON_OPTION,
 ) -> None:
     """Refund a charge on-app (audited), full or partial."""
     set_json_mode(json_output)
+    request_id = request_id or str(uuid.uuid4())
     if not should_skip_confirm(yes):
         label = f"{amount_cents} minor units" if amount_cents else "the full amount"
         typer.confirm(f"Refund {label} of charge {charge_id}?", abort=True)
-    body = _build_body(charge_id=charge_id, amount_cents=amount_cents, reason=reason)
+    if not json_output:
+        typer.echo(
+            f"Request id {request_id}. To retry without a second refund, run the "
+            f"command again with --request-id {request_id}.",
+            err=True,
+        )
+    body = _build_body(
+        charge_id=charge_id,
+        amount_cents=amount_cents,
+        reason=reason,
+        request_id=request_id,
+    )
     resp = _api_request("post", f"{_ADMIN}/billing/refunds", json=body)
     data = resp.json()
     if json_output:
