@@ -1,4 +1,4 @@
-"""Admin commands: users, organizations, queues."""
+"""Admin commands: users, organizations."""
 
 import typer
 from rich import print as rprint
@@ -112,7 +112,6 @@ from ac_cli.commands.admin.limit_overrides import limit_overrides_app  # noqa: E
 from ac_cli.commands.admin.onboarding import onboarding_app  # noqa: E402
 from ac_cli.commands.admin.organizations import organizations_app  # noqa: E402
 from ac_cli.commands.admin.platform_activity import platform_activity_app  # noqa: E402
-from ac_cli.commands.admin.queues import queues_app  # noqa: E402
 from ac_cli.commands.admin.subscription_plans import subscription_plans_app  # noqa: E402
 from ac_cli.commands.admin.subscriptions import subscriptions_app  # noqa: E402
 from ac_cli.commands.admin.users import users_app  # noqa: E402
@@ -120,7 +119,6 @@ from ac_cli.commands.admin.users import users_app  # noqa: E402
 app.add_typer(users_app, name="users")
 app.add_typer(organizations_app, name="orgs")
 app.add_typer(copilots_app, name="copilots")
-app.add_typer(queues_app, name="queues")
 app.add_typer(onboarding_app, name="onboarding")
 app.add_typer(app_usage_app, name="app-usage")
 app.add_typer(ai_usage_app, name="ai-usage")

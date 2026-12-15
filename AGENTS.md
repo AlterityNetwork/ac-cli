@@ -48,7 +48,7 @@ uv sync                    # Install all dependencies, dev group included (pytes
 | `settings` | Organization settings: the copilot approval framework, targeting, the Company dossier, your memory lines and the suggestions learned from your edits |
 | `agentic` | Agentic platform: runs, definitions, tools, approvals, conversations, prospects, saved-searches, outreach, triggers, policies, connections, limits, people, contact (work-email lookups) |
 | `analytics` | Customer-facing organization analytics: the overview, and the replies by category |
-| `admin` | Users, orgs, queues, demo, onboarding, copilots, app-usage, ai-usage, platform-activity, legal-docs, resources, subscriptions, billing (incl. credit top-ups and credit usage), subscription-plans, entitlement-grants, credit-prices, limit-overrides (super admin) |
+| `admin` | Users, orgs, demo, onboarding, copilots, app-usage, ai-usage, platform-activity, legal-docs, resources, subscriptions, billing (incl. credit top-ups and credit usage), subscription-plans, entitlement-grants, credit-prices, limit-overrides (super admin) |
 | `profiles` | User profile (incl. set-organization, set-password, subscription) |
 | `resources` | Knowledge base resource management |
 | `styles` | Writing styles |
