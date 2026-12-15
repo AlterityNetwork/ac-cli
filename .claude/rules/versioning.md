@@ -30,7 +30,7 @@ Add `[skip-version]` to a commit message to skip auto-tagging.
 
 ## PyPI Publishing
 
-Automatic. Pushing a version tag triggers the "Publish to PyPI" workflow (tests on Python 3.10–3.13, then publishes as `agencycore-cli`).
+Automatic. Pushing a version tag triggers the "Publish to PyPI" workflow (tests on Python 3.10 and 3.13, then publishes as `agencycore-cli`).
 
 Full flow: **commit** (conventional prefix) → **hook creates tag** → **push** (tags included via `push.followTags`) → **GitHub Actions tests + publishes**
 
