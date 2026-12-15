@@ -7,15 +7,15 @@ paths:
 
 ## Environment Selection
 - `ENVIRONMENTS` in `config.py` defines `production` (default), `staging` and `local`. `ac env use <name>` switches.
-- `--dev` is a hidden deprecated alias for `--env local`.
+- `ac login --dev` is a hidden deprecated alias for `--env local`.
 - `load_config()` / `save_config()` return and accept flat dicts for the active env, so command modules ignore the multi-env file format.
 
 ## Command Structure
 - Each command group is a `typer.Typer()` sub-app registered via `app.add_typer()` in `main.py`
 - All commands use `_api_request()` helper from `commands/_helpers.py` for HTTP calls with built-in error handling
 - Use `_build_body()` helper from `commands/_helpers.py` to construct request bodies from non-None fields (handles tags splitting)
-- Package-based domains (crm, sequences, workflows, admin) have their own `__init__.py` with prefix constant and a simple callback for context initialization
-- Standalone domains (writing_styles, nylas, notifications) are single-file modules with their own prefix constant and callback
+- Package domains (`crm/`, `sequences/`, `admin/` and others) have an `__init__.py` with the prefix constant and a simple callback for context initialization
+- Single-file domains (`writing_styles.py`, `nylas.py`, `notifications.py` and others) hold their own prefix constant and callback
 - IDs are positional `typer.Argument()`, optional fields are `typer.Option(None, ...)`
 - Tags: accept comma-separated string on CLI, `_build_body` splits to list automatically
 - Dates: ISO format strings (`2026-03-15`)

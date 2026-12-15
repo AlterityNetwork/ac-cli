@@ -68,11 +68,9 @@ uv run python scripts/sync_api_spec.py      # Refresh contracts/ from ../ac-pyth
 
 Pytest defaults (`pyproject.toml`): `-n auto --dist worksteal --maxfail=1 --cov-fail-under=90`. No mypy/type-check tooling is configured.
 
-`audit_endpoints.py` reads the spec from the API on `localhost:8008` (or `--api-url`), or
-from a file with `--spec-file`. Run it before you merge a change to a router or an
-`_api_request` call. `--strict` exits nonzero on CLI-ONLY, METHOD-DIFF, stale `OUT_OF_SCOPE`
-entries and PAYLOAD findings. API-ONLY entries are reported and do not fail the run. Parity
-rules: parent `api-cli-parity.md`.
+Run `audit_endpoints.py` before you merge a change to a router or an `_api_request` call.
+It reads the spec from the API on `localhost:8008` (or `--api-url`), or from a file with
+`--spec-file`. Parity rules and the report format: parent `api-cli-parity.md`.
 
 `scripts/audit_payloads.py` and `scripts/audit_responses.py` run in the same audit. FastAPI
 drops an unknown body key with no error, and a renamed response field prints `?`, so both
@@ -80,14 +78,14 @@ checks compare the keys a command sends or reads with the route schema. UNRESOLV
 need a hand check. A stale entry in `scripts/audit_responses_allowlist.json` fails `--strict`:
 fix the read, then remove its entry.
 
-The `Contract audit` workflow runs the checks with `--strict` on every PR against
-`contracts/ac-python-api.openapi.json`. The API repo is private and this repo holds no token
+The `Contract audit` workflow runs the checks with `--strict` on a `v*` tag push and on manual
+dispatch, against `contracts/ac-python-api.openapi.json`. The API repo is private and this repo holds no token
 for it, so after an API route or model change merges, run `scripts/sync_api_spec.py` and
 commit the copy.
 
 ## TDD
 
-Write tests first for `feat:` and `fix:` (parent `tdd.md`). A new command needs the tests in `.claude/rules/testing.md`. Watch mode: `uv run ptw -- -x -q`.
+`feat:` and `fix:` follow parent `tdd.md`. A new command needs the tests in `.claude/rules/testing.md`. Watch mode: `uv run ptw -- -x -q`.
 
 ## Critical Rules
 
