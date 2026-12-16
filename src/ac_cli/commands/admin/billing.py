@@ -118,7 +118,7 @@ def billing_refund(
     request_id: str | None = typer.Option(
         None,
         "--request-id",
-        help="UUID that keys the Stripe call; repeat it to retry without a second refund",
+        help="UUID that keys the Stripe call; repeat it within 24 hours to retry without a second refund",
     ),
     yes: bool = typer.Option(False, "--yes", "-y", help="Skip confirmation"),
     json_output: bool = JSON_OPTION,
@@ -165,7 +165,7 @@ def billing_top_up(
     request_id: str | None = typer.Option(
         None,
         "--request-id",
-        help="UUID that keys the Stripe calls; repeat it to retry without a second charge",
+        help="UUID that keys the Stripe calls; repeat it within 24 hours to retry without a second charge",
     ),
     yes: bool = typer.Option(False, "--yes", "-y", help="Skip confirmation"),
     json_output: bool = JSON_OPTION,
