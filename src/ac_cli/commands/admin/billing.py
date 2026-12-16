@@ -131,7 +131,7 @@ def billing_refund(
         typer.confirm(f"Refund {label} of charge {charge_id}?", abort=True)
     typer.echo(
         f"Request id {request_id}. To retry without a second refund, run the "
-        f"command again with --request-id {request_id}.",
+        f"command again within 24 hours with --request-id {request_id}.",
         err=True,
     )
     body = _build_body(
@@ -188,7 +188,7 @@ def billing_top_up(
     # same invoice, and a new run without it would charge a second time.
     typer.echo(
         f"Request id {request_id}. To retry without a second charge, run the "
-        f"command again with --request-id {request_id}.",
+        f"command again within 24 hours with --request-id {request_id}.",
         err=True,
     )
     body = {
