@@ -367,6 +367,23 @@ def refuse_local(detail: str, value: object | None = None) -> NoReturn:
     raise typer.Exit(code=2)
 
 
+def print_retry_key(key: str) -> None:
+    """Prints the idempotency key to stderr before the request that sends it.
+
+    An answer can be lost after the API stored the start. A second run of the
+    command without the key mints a new one and starts the work again. The
+    printed key lets the person retry the same start.
+
+    Args:
+        key: The idempotency key the request sends.
+    """
+    typer.echo(
+        f"Idempotency key {key}. To retry without a second start, run the "
+        f"command again with {_KEY_FLAG} {key}.",
+        err=True,
+    )
+
+
 def checked_header_key(key: str) -> str:
     """Returns one idempotency key, or refuses it before any HTTP call.
 

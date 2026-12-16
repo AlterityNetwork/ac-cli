@@ -51,6 +51,7 @@ from ac_cli.commands._helpers import (
     _handle_error,
     checked_header_key,
     checked_since,
+    print_retry_key,
     refuse_local,
     set_json_mode,
     should_skip_confirm,
@@ -208,6 +209,7 @@ def _start_by_key(
         body["title"] = title
     if saved_search_id:
         body["saved_search_id"] = saved_search_id
+    print_retry_key(idempotency_key)
     resp = _api_request(
         "post", f"{_AGENTIC}/runs", json=body, headers={"Idempotency-Key": idempotency_key}
     )
@@ -292,6 +294,7 @@ def runs_start(
     body = {"definition_id": definition_id, "input": _parse_input(input_json)}
     if title is not None:
         body["title"] = title
+    print_retry_key(delivery)
     resp = _api_request(
         "post", f"{_AGENTIC}/runs", json=body, headers={"Idempotency-Key": delivery}
     )
@@ -2397,6 +2400,7 @@ def contact_start(
     delivery = (
         checked_header_key(idempotency_key) if idempotency_key is not None else str(uuid.uuid4())
     )
+    print_retry_key(delivery)
     resp = _api_request(
         "post",
         f"{_PEOPLE_CONTACT}/lookups",

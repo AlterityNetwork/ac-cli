@@ -3,6 +3,7 @@
 import json
 import uuid
 
+import httpx
 import pytest
 
 from ac_cli.commands._helpers import HEADER_KEY_MAX_LENGTH
@@ -220,7 +221,7 @@ def test_runs_start_json(invoke, mock_api):
         ]
     )
     assert result.exit_code == 0
-    assert json.loads(result.output)["id"] == SAMPLE_RUN["id"]
+    assert json.loads(result.stdout)["id"] == SAMPLE_RUN["id"]
 
 
 def test_runs_start_reports_a_duplicate(invoke, mock_api):
@@ -2107,3 +2108,39 @@ def test_runs_get_prints_the_title_and_the_saved_search(invoke, mock_api):
     assert result.exit_code == 0, result.output
     assert "My strategy" in result.output
     assert "Weekly" in result.output
+
+
+def _sent_then_lost(sent: list[str]):
+    """Records the key the request carries, then loses the answer."""
+
+    def side_effect(request):
+        sent.append(request.headers["Idempotency-Key"])
+        raise httpx.ConnectError("network down")
+
+    return side_effect
+
+
+@pytest.mark.parametrize(
+    "target", [["--definition", SAMPLE_RUN["definition_id"]], ["--key", "signals.search"]]
+)
+def test_runs_start_prints_the_key_before_the_call(invoke, mock_api, target):
+    """The answer is lost after the call, so only a key printed before it can retry the run."""
+    sent: list[str] = []
+    mock_api.post("/api/v1/agentic/runs").mock(side_effect=_sent_then_lost(sent))
+
+    result = invoke(["agentic", "runs", "start", *target])
+
+    assert result.exit_code == 1
+    assert f"--idempotency-key {sent[0]}" in result.stderr
+
+
+def test_runs_start_json_keeps_the_key_off_stdout(invoke, mock_api):
+    route = mock_api.post("/api/v1/agentic/runs").respond(200, json=SAMPLE_RUN)
+
+    result = invoke(
+        ["agentic", "runs", "start", "--definition", SAMPLE_RUN["definition_id"], "--json"]
+    )
+
+    key = route.calls[0].request.headers["Idempotency-Key"]
+    assert f"--idempotency-key {key}" in result.stderr
+    assert json.loads(result.stdout) == SAMPLE_RUN

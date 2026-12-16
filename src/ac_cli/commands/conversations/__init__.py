@@ -23,6 +23,7 @@ from ac_cli.commands._helpers import (
     JSON_OPTION,
     _api_request,
     checked_header_key,
+    print_retry_key,
     refuse_local,
     set_json_mode,
 )
@@ -284,6 +285,7 @@ def conversations_send(
     # Read the flag with `is not None`. An empty flag is a typing error.
     # Truthiness would mint a key for it and disable the duplicate guard.
     key = checked_header_key(idempotency_key) if idempotency_key is not None else str(uuid.uuid4())
+    print_retry_key(key)
     response = _api_request(
         "post",
         f"{_CONVERSATIONS}/{conversation_id}/messages",

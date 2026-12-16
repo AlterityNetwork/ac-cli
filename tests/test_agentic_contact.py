@@ -6,6 +6,8 @@ The mock bodies follow LookupStartResponse and LookupStatusResponse in
 
 import json
 
+import httpx
+
 _PATH = "/api/v1/people-contact/lookups"
 _ID_A = "11111111-1111-4111-8111-111111111111"
 _ID_B = "22222222-2222-4222-8222-222222222222"
@@ -92,7 +94,7 @@ def test_start_json(invoke, mock_api):
     result = invoke(["agentic", "contact", "start", "--crm-person-id", _ID_A, "--json"])
 
     assert result.exit_code == 0
-    assert json.loads(result.output) == STARTED
+    assert json.loads(result.stdout) == STARTED
 
 
 def test_start_people_file(invoke, mock_api, tmp_path):
@@ -130,7 +132,7 @@ def test_start_api_400_json(invoke, mock_api):
     result = invoke(["agentic", "contact", "start", "--crm-person-id", _ID_A, "--json"])
 
     assert result.exit_code != 0
-    body = json.loads(result.output)
+    body = json.loads(result.stdout)
     assert body["error"] is True
     assert body["status_code"] == 400
 
@@ -217,3 +219,19 @@ def test_status_api_error(invoke, mock_api):
     result = invoke(["agentic", "contact", "status", "--ref", "r1"])
 
     assert result.exit_code != 0
+
+
+def test_start_prints_the_key_before_the_call(invoke, mock_api):
+    """The answer is lost after the call, so only a key printed before it can retry the lookup."""
+    sent: list[str] = []
+
+    def side_effect(request):
+        sent.append(request.headers["Idempotency-Key"])
+        raise httpx.ConnectError("network down")
+
+    mock_api.post(_PATH).mock(side_effect=side_effect)
+
+    result = invoke(["agentic", "contact", "start", "--crm-person-id", _ID_A])
+
+    assert result.exit_code == 1
+    assert f"--idempotency-key {sent[0]}" in result.stderr
