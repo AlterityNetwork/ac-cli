@@ -118,7 +118,7 @@ def billing_refund(
     request_id: str | None = typer.Option(
         None,
         "--request-id",
-        help="UUID that keys the Stripe call; repeat it to retry without a second refund",
+        help="UUID that keys the Stripe call; repeat it within 24 hours to retry without a second refund",
     ),
     yes: bool = typer.Option(False, "--yes", "-y", help="Skip confirmation"),
     json_output: bool = JSON_OPTION,
@@ -131,7 +131,7 @@ def billing_refund(
         typer.confirm(f"Refund {label} of charge {charge_id}?", abort=True)
     typer.echo(
         f"Request id {request_id}. To retry without a second refund, run the "
-        f"command again with --request-id {request_id}.",
+        f"command again within 24 hours with --request-id {request_id}.",
         err=True,
     )
     body = _build_body(
@@ -165,7 +165,7 @@ def billing_top_up(
     request_id: str | None = typer.Option(
         None,
         "--request-id",
-        help="UUID that keys the Stripe calls; repeat it to retry without a second charge",
+        help="UUID that keys the Stripe calls; repeat it within 24 hours to retry without a second charge",
     ),
     yes: bool = typer.Option(False, "--yes", "-y", help="Skip confirmation"),
     json_output: bool = JSON_OPTION,
@@ -188,7 +188,7 @@ def billing_top_up(
     # same invoice, and a new run without it would charge a second time.
     typer.echo(
         f"Request id {request_id}. To retry without a second charge, run the "
-        f"command again with --request-id {request_id}.",
+        f"command again within 24 hours with --request-id {request_id}.",
         err=True,
     )
     body = {

@@ -3,6 +3,7 @@
 import json
 
 import httpx
+import pytest
 
 SAMPLE_STRIPE_SUBS = {
     "data": [
@@ -351,3 +352,19 @@ def test_billing_credit_usage_notes_unread_balances(invoke, mock_api):
     result = invoke(["admin", "billing", "credit-usage"])
     assert result.exit_code == 0
     assert "2 organization(s) did not load" in result.output
+
+
+@pytest.mark.parametrize(
+    ("args", "path"),
+    [
+        (["refund", "ch_1"], "refunds"),
+        (["top-up", "--org-id", ORG, "--credits", "2500"], "top-ups"),
+    ],
+)
+def test_billing_retry_hint_names_the_24_hour_limit(invoke, mock_api, args, path):
+    # Stripe keeps an idempotency key for 24 hours only. A later reuse is a new
+    # request, so a retry after that charges or refunds a second time.
+    mock_api.post(f"/api/v1/admin/billing/{path}").respond(200, json=TOP_UP)
+    result = invoke(["admin", "billing", *args, "--yes", "--json"])
+    assert result.exit_code == 0
+    assert "within 24 hours" in result.stderr
