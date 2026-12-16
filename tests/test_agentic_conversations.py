@@ -2,6 +2,7 @@
 
 import json
 
+import httpx
 import pytest
 
 from tests.conftest import UNSENDABLE_KEYS
@@ -246,7 +247,7 @@ def test_send_json_keeps_the_message(invoke, mock_api):
 
     result = invoke(["agentic", "conversations", "send", CONVERSATION_ID, "hello", "--json"])
 
-    assert json.loads(result.output) == MESSAGE
+    assert json.loads(result.stdout) == MESSAGE
 
 
 def test_send_reports_a_refused_message(invoke, mock_api):
@@ -256,7 +257,7 @@ def test_send_reports_a_refused_message(invoke, mock_api):
 
     # 400 is not in _EXIT_CODES, so it takes the default.
     assert result.exit_code == 1
-    assert json.loads(result.output)["status_code"] == 400
+    assert json.loads(result.stdout)["status_code"] == 400
 
 
 # -- the idempotency key the caller names --------------------------------------
@@ -539,3 +540,19 @@ def test_send_refuses_a_title_that_is_not_text(invoke, mock_api):
 
     assert result.exit_code == 2, result.output
     assert not route.called
+
+
+def test_send_prints_the_key_before_the_call(invoke, mock_api):
+    """The answer is lost after the call, so only a key printed before it can retry the message."""
+    sent: list[str] = []
+
+    def side_effect(request):
+        sent.append(request.headers["Idempotency-Key"])
+        raise httpx.ConnectError("network down")
+
+    mock_api.post(MESSAGES).mock(side_effect=side_effect)
+
+    result = invoke(["agentic", "conversations", "send", CONVERSATION_ID, "hello"])
+
+    assert result.exit_code == 1
+    assert f"--idempotency-key {sent[0]}" in result.stderr

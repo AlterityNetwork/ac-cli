@@ -232,7 +232,7 @@ def test_json_error_402_from_a_route_detail(invoke, mock_api):
     mock_api.post("/api/v1/agentic/runs").respond(402, json=_DETAIL_402)
     result = _start_capability(invoke, "--json")
     assert result.exit_code == 6
-    parsed = json.loads(result.output)
+    parsed = json.loads(result.stdout)
     assert parsed["error"] is True
     assert parsed["status_code"] == 402
     assert parsed["detail"] == (
@@ -275,12 +275,12 @@ def test_a_non_402_detail_with_a_message_is_not_flattened(invoke, mock_api):
     mock_api.post("/api/v1/agentic/runs").respond(409, json={"detail": detail})
     result = _start_capability(invoke, "--json")
     assert result.exit_code == 5
-    assert json.loads(result.output)["detail"] == detail
+    assert json.loads(result.stdout)["detail"] == detail
 
 
 def test_json_error_402_from_a_route_detail_keeps_the_code(invoke, mock_api):
     """A script must tell a missing module from a lapsed plan."""
     mock_api.post("/api/v1/agentic/runs").respond(402, json=_DETAIL_402)
     result = _start_capability(invoke, "--json")
-    parsed = json.loads(result.output)
+    parsed = json.loads(result.stdout)
     assert (parsed.get("context") or {}).get("code") == "not_entitled"
