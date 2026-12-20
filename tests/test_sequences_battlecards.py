@@ -74,6 +74,7 @@ def test_battlecards_update(invoke, mock_api):
 def test_battlecards_update_no_fields(invoke, mock_api):
     result = invoke(["sequences", "battlecards", "update", "bc-1"])
     assert result.exit_code == 1
+    assert "No fields" in result.output
 
 
 def test_battlecards_delete_with_yes(invoke, mock_api):
@@ -86,6 +87,7 @@ def test_battlecards_delete_with_yes(invoke, mock_api):
 def test_battlecards_delete_aborted(invoke, mock_api):
     result = invoke(["sequences", "battlecards", "delete", "bc-1"], input="n\n")
     assert result.exit_code == 1
+    assert "Aborted" in result.output
 
 
 def test_battlecards_duplicate(invoke, mock_api):

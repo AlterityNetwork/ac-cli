@@ -103,6 +103,7 @@ def test_playbooks_update(invoke, mock_api):
 def test_playbooks_update_no_fields(invoke, mock_api):
     result = invoke(["sequences", "playbooks", "update", "pb-1"])
     assert result.exit_code == 1
+    assert "No fields" in result.output
 
 
 def test_playbooks_delete_with_yes(invoke, mock_api):
@@ -115,6 +116,7 @@ def test_playbooks_delete_with_yes(invoke, mock_api):
 def test_playbooks_delete_aborted(invoke, mock_api):
     result = invoke(["sequences", "playbooks", "delete", "pb-1"], input="n\n")
     assert result.exit_code == 1
+    assert "Aborted" in result.output
 
 
 def test_playbooks_duplicate(invoke, mock_api):

@@ -189,6 +189,7 @@ def test_outbox_update_draft_sends_the_body_as_content(invoke, mock_api):
 def test_outbox_update_draft_no_fields(invoke, mock_api):
     result = invoke(["sequences", "outbox", "update-draft", "draft-1"])
     assert result.exit_code == 1
+    assert "No fields" in result.output
 
 
 def test_outbox_approve(invoke, mock_api):

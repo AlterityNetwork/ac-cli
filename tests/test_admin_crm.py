@@ -24,6 +24,7 @@ def test_hard_delete_company_json(invoke, mock_api):
 def test_hard_delete_company_aborted(invoke, mock_api):
     result = invoke(["admin", "crm", "hard-delete-company", "c-1"], input="n\n")
     assert result.exit_code == 1
+    assert "Aborted" in result.output
 
 
 def test_hard_delete_company_forbidden(invoke, mock_api):
@@ -44,3 +45,4 @@ def test_hard_delete_person_with_yes(invoke, mock_api):
 def test_hard_delete_person_aborted(invoke, mock_api):
     result = invoke(["admin", "crm", "hard-delete-person", "p-1"], input="n\n")
     assert result.exit_code == 1
+    assert "Aborted" in result.output

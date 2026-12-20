@@ -243,6 +243,7 @@ def test_comms_delete_json(invoke, mock_api):
 def test_comms_delete_aborted(invoke, mock_api):
     result = invoke(["crm", "comms", "delete", "comm1"], input="n\n")
     assert result.exit_code == 1
+    assert "Aborted" in result.output
 
 
 def test_comms_delete_thread_with_yes(invoke, mock_api):
@@ -263,6 +264,7 @@ def test_comms_delete_thread_json(invoke, mock_api):
 def test_comms_delete_thread_aborted(invoke, mock_api):
     result = invoke(["crm", "comms", "delete-thread", "thread_jane_001"], input="n\n")
     assert result.exit_code == 1
+    assert "Aborted" in result.output
 
 
 def test_comms_list_error(invoke, mock_api):
@@ -295,6 +297,7 @@ def test_comms_update_json(invoke, mock_api):
 def test_comms_update_no_fields(invoke, mock_api):
     result = invoke(["crm", "comms", "update", "comm1"])
     assert result.exit_code == 1
+    assert "No fields" in result.output
 
 
 # -- archive / unarchive --

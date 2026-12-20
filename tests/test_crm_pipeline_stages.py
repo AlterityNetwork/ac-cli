@@ -69,6 +69,7 @@ def test_delete_requires_confirm(invoke, mock_api):
     mock_api.delete("/api/v1/crm/pipeline/stages/s1").respond(204)
     result = invoke(["crm", "pipeline", "delete", "s1"], input="n\n")
     assert result.exit_code != 0
+    assert "Aborted" in result.output
 
 
 def test_delete_with_yes(invoke, mock_api):

@@ -137,6 +137,7 @@ def test_deals_update(invoke, mock_api):
 def test_deals_update_no_fields(invoke, mock_api):
     result = invoke(["crm", "deals", "update", "d1"])
     assert result.exit_code == 1
+    assert "No fields" in result.output
 
 
 def test_deals_move(invoke, mock_api):
@@ -198,6 +199,7 @@ def test_deals_delete_json(invoke, mock_api):
 def test_deals_delete_aborted(invoke, mock_api):
     result = invoke(["crm", "deals", "delete", "d1"], input="n\n")
     assert result.exit_code == 1
+    assert "Aborted" in result.output
 
 
 # ---------------------------------------------------------------------------

@@ -104,6 +104,7 @@ def test_plans_update(invoke, mock_api):
 def test_plans_update_no_fields(invoke, mock_api):
     result = invoke(["admin", "subscription-plans", "update", "plan-1"])
     assert result.exit_code == 1
+    assert "No fields" in result.output
 
 
 def test_plans_delete_with_yes(invoke, mock_api):
@@ -116,6 +117,7 @@ def test_plans_delete_with_yes(invoke, mock_api):
 def test_plans_delete_aborted(invoke, mock_api):
     result = invoke(["admin", "subscription-plans", "delete", "plan-1"], input="n\n")
     assert result.exit_code == 1
+    assert "Aborted" in result.output
 
 
 def test_plans_reprice_subscriptions_with_yes(invoke, mock_api):
@@ -341,6 +343,7 @@ def test_subscriptions_create_rejects_stripe_flags(invoke):
 def test_subscriptions_update_no_fields(invoke, mock_api):
     result = invoke(["admin", "subscriptions", "update", "sub-1"])
     assert result.exit_code == 1
+    assert "No fields" in result.output
 
 
 def test_subscriptions_delete_with_yes(invoke, mock_api):
@@ -353,6 +356,7 @@ def test_subscriptions_delete_with_yes(invoke, mock_api):
 def test_subscriptions_delete_aborted(invoke, mock_api):
     result = invoke(["admin", "subscriptions", "delete", "sub-1"], input="n\n")
     assert result.exit_code == 1
+    assert "Aborted" in result.output
 
 
 def test_subscriptions_create_with_custom_pricing(invoke, mock_api):
@@ -437,6 +441,7 @@ def test_subscriptions_activate_billing_with_yes(invoke, mock_api):
 def test_subscriptions_activate_billing_aborted(invoke, mock_api):
     result = invoke(["admin", "subscriptions", "activate-billing", "sub-1"], input="n\n")
     assert result.exit_code == 1
+    assert "Aborted" in result.output
 
 
 def test_subscriptions_activate_billing_json(invoke, mock_api):
@@ -513,6 +518,7 @@ def test_subscriptions_unlink_json(invoke, mock_api):
 def test_subscriptions_unlink_aborted(invoke, mock_api):
     result = invoke(["admin", "subscriptions", "unlink", "sub-1"], input="n\n")
     assert result.exit_code == 1
+    assert "Aborted" in result.output
 
 
 def test_subscriptions_worklists(invoke, mock_api):
@@ -579,6 +585,7 @@ def test_subscriptions_pause_with_yes(invoke, mock_api):
 def test_subscriptions_pause_aborted(invoke, mock_api):
     result = invoke(["admin", "subscriptions", "pause", "sub-1"], input="n\n")
     assert result.exit_code == 1
+    assert "Aborted" in result.output
 
 
 def test_subscriptions_resume_json(invoke, mock_api):
@@ -621,16 +628,19 @@ def test_subscriptions_send_reminder_error_maps_exit_code(invoke, mock_api):
 def test_subscriptions_switch_comped_aborted(invoke, mock_api):
     result = invoke(["admin", "subscriptions", "switch-comped", "sub-1"], input="n\n")
     assert result.exit_code == 1
+    assert "Aborted" in result.output
 
 
 def test_subscriptions_send_reminder_aborted(invoke, mock_api):
     result = invoke(["admin", "subscriptions", "send-reminder", "sub-1"], input="n\n")
     assert result.exit_code == 1
+    assert "Aborted" in result.output
 
 
 def test_subscriptions_resume_aborted(invoke, mock_api):
     result = invoke(["admin", "subscriptions", "resume", "sub-1"], input="n\n")
     assert result.exit_code == 1
+    assert "Aborted" in result.output
 
 
 def test_subscriptions_resume_plain_output(invoke, mock_api):

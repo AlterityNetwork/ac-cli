@@ -129,6 +129,7 @@ def test_onboarding_delete_with_yes(invoke, mock_api):
 def test_onboarding_delete_aborted(invoke, mock_api):
     result = invoke(["admin", "onboarding", "delete", "org-onboard-1"], input="n\n")
     assert result.exit_code == 1
+    assert "Aborted" in result.output
 
 
 def test_onboarding_send_link(invoke, mock_api):

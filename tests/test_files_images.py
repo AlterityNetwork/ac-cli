@@ -128,6 +128,7 @@ def test_images_delete_json(invoke, mock_api):
 def test_images_delete_aborted(invoke, mock_api):
     result = invoke(["files", "images", "delete", "org-456/avatars/photo.png"], input="n\n")
     assert result.exit_code == 1
+    assert "Aborted" in result.output
 
 
 def test_images_delete_not_found(invoke, mock_api):

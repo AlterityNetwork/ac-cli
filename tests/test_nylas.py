@@ -63,6 +63,7 @@ def test_nylas_disconnect(invoke, mock_api):
 def test_nylas_disconnect_aborted(invoke, mock_api):
     result = invoke(["nylas", "disconnect"], input="n\n")
     assert result.exit_code == 1
+    assert "Aborted" in result.output
 
 
 def test_nylas_send(invoke, mock_api):

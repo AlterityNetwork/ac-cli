@@ -101,6 +101,7 @@ def test_lists_update_json(invoke, mock_api):
 def test_lists_update_no_fields(invoke, mock_api):
     result = invoke(["crm", "lists", "update", "l1"])
     assert result.exit_code == 1
+    assert "No fields" in result.output
 
 
 def test_lists_members(invoke, mock_api):
@@ -218,6 +219,7 @@ def test_lists_delete_json(invoke, mock_api):
 def test_lists_delete_aborted(invoke, mock_api):
     result = invoke(["crm", "lists", "delete", "l1"], input="n\n")
     assert result.exit_code == 1
+    assert "Aborted" in result.output
 
 
 def test_lists_list_follows_redirect(invoke, mock_api):

@@ -111,6 +111,7 @@ def test_referrals_update_sends_opportunity_description(invoke, mock_api):
 def test_referrals_update_no_fields(invoke, mock_api):
     result = invoke(["network", "referrals", "update", "ref-1"])
     assert result.exit_code == 1
+    assert "No fields" in result.output
 
 
 def test_referrals_delete(invoke, mock_api):
@@ -123,6 +124,7 @@ def test_referrals_delete(invoke, mock_api):
 def test_referrals_delete_abort(invoke, mock_api):
     result = invoke(["network", "referrals", "delete", "ref-1"], input="n\n")
     assert result.exit_code != 0
+    assert "Aborted" in result.output
 
 
 def test_referrals_view(invoke, mock_api):
@@ -238,6 +240,7 @@ def test_news_update_sends_headline_summary_and_article(invoke, mock_api):
 def test_news_update_no_fields(invoke, mock_api):
     result = invoke(["network", "news", "update", "news-1"])
     assert result.exit_code == 1
+    assert "No fields" in result.output
 
 
 def test_news_delete(invoke, mock_api):

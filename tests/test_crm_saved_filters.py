@@ -115,6 +115,7 @@ def test_delete_requires_yes(invoke, mock_api):
     # No `--yes`, no piped input → typer aborts the confirm.
     result = invoke(["crm", "saved-filters", "delete", "f1"], input="n\n")
     assert result.exit_code != 0
+    assert "Aborted" in result.output
 
 
 def test_delete_with_yes(invoke, mock_api):

@@ -97,6 +97,7 @@ def test_people_bulk_delete_json(invoke, mock_api):
 def test_people_bulk_delete_aborted(invoke, mock_api):
     result = invoke(["crm", "people", "bulk-delete", "--ids", "p1,p2"], input="n\n")
     assert result.exit_code == 1
+    assert "Aborted" in result.output
 
 
 def test_people_bulk_delete_api_error(invoke, mock_api):

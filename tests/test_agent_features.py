@@ -184,6 +184,7 @@ def test_ac_yes_unset_prompts(invoke, mock_api):
         os.environ.pop("AC_YES", None)
         result = invoke(["crm", "companies", "delete", "c1"], input="n\n")
     assert result.exit_code == 1
+    assert "Aborted" in result.output
 
 
 # The two 402 shapes the API answers. A route that raises HTTPException puts the
