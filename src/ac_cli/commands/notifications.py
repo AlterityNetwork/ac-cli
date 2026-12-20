@@ -17,6 +17,7 @@ from ac_cli.formatting import print_json, print_table, styled
 app = typer.Typer(help="In-app notifications")
 
 _NOTIFICATIONS = "/api/v1/notifications"
+_MAX_BULK_PREFERENCES = 100
 
 
 @app.callback()
@@ -165,9 +166,8 @@ def notifications_set_preference(
     body = {"type": type_, "channel": channel, "enabled": enabled}
     resp = _api_request("put", f"{_NOTIFICATIONS}/preferences", json=body)
 
-    data = resp.json() if resp.content else {}
     if json_output:
-        print_json(data or body)
+        print_json(resp.json() if resp.content else {"ok": True})
     else:
         state = "enabled" if enabled else "disabled"
         rprint(styled("[green]Preference {}/{} {}[/green]", type_, channel, state))
@@ -187,18 +187,21 @@ def notifications_set_preferences(
 ) -> None:
     """Set many notification preferences (types x channels) in one request."""
     set_json_mode(json_output)
-    body = {
-        "preferences": [
-            {"type": type_, "channel": channel, "enabled": enabled}
-            for type_ in types
-            for channel in channels
-        ]
-    }
+    pairs = [
+        {"type": type_, "channel": channel, "enabled": enabled}
+        for type_ in dict.fromkeys(types)
+        for channel in dict.fromkeys(channels)
+    ]
+    if len(pairs) > _MAX_BULK_PREFERENCES:
+        raise typer.BadParameter(
+            f"{len(pairs)} type and channel pairs is too many; the limit is "
+            f"{_MAX_BULK_PREFERENCES} per request. Use fewer --type values."
+        )
+    body = {"preferences": pairs}
     resp = _api_request("put", f"{_NOTIFICATIONS}/preferences/bulk", json=body)
 
-    data = resp.json() if resp.content else {}
     if json_output:
-        print_json(data or body)
+        print_json(resp.json() if resp.content else {"ok": True})
     else:
         state = "enabled" if enabled else "disabled"
         rprint(styled("[green]{} preferences {}[/green]", len(body["preferences"]), state))
