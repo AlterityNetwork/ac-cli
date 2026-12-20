@@ -111,6 +111,23 @@ def test_notifications_set_preference(invoke, mock_api):
     assert body == {"type": "mention", "channel": "email", "enabled": False}
 
 
+def test_notifications_set_preference_empty_response_json_is_not_the_request(invoke, mock_api):
+    mock_api.put("/api/v1/notifications/preferences").respond(204)
+    result = invoke(
+        [
+            "notifications",
+            "set-preference",
+            "--type",
+            "mention",
+            "--channel",
+            "email",
+            "--disabled",
+            "--json",
+        ]
+    )
+    assert json.loads(result.output) == {"ok": True}
+
+
 def test_notifications_set_preferences_sends_one_bulk_request(invoke, mock_api):
     route = mock_api.put("/api/v1/notifications/preferences/bulk").respond(200, json=[])
     result = invoke(
@@ -135,6 +152,48 @@ def test_notifications_set_preferences_sends_one_bulk_request(invoke, mock_api):
             {"type": "reply", "channel": "email", "enabled": False},
         ]
     }
+
+
+def test_notifications_set_preferences_dedupes_values(invoke, mock_api):
+    route = mock_api.put("/api/v1/notifications/preferences/bulk").respond(200, json=[])
+    result = invoke(
+        [
+            "notifications",
+            "set-preferences",
+            "--type",
+            "mention",
+            "--type",
+            "mention",
+            "--channel",
+            "email",
+            "--channel",
+            "email",
+            "--enabled",
+        ]
+    )
+    assert result.exit_code == 0
+    body = json.loads(route.calls.last.request.content)
+    assert body == {"preferences": [{"type": "mention", "channel": "email", "enabled": True}]}
+
+
+def test_notifications_set_preferences_rejects_over_100_pairs(invoke, mock_api):
+    route = mock_api.put("/api/v1/notifications/preferences/bulk").respond(200, json=[])
+    args = ["notifications", "set-preferences", "--enabled"]
+    for i in range(51):
+        args += ["--type", f"type.{i}"]
+    result = invoke(args)
+    assert result.exit_code != 0
+    assert "limit is 100" in result.output
+    assert not route.called
+
+
+def test_notifications_set_preferences_empty_response_json(invoke, mock_api):
+    mock_api.put("/api/v1/notifications/preferences/bulk").respond(204)
+    result = invoke(
+        ["notifications", "set-preferences", "--type", "mention", "--enabled", "--json"]
+    )
+    assert result.exit_code == 0
+    assert json.loads(result.output) == {"ok": True}
 
 
 def test_notifications_set_preferences_one_channel_json(invoke, mock_api):
