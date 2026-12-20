@@ -22,8 +22,8 @@ Requires Python 3.10+.
 # Log in (connects to AgencyCore staging by default)
 ac login
 
-# Use --dev for local development
-ac login --dev
+# Use --env local for local development
+ac login --env local
 
 # Check your identity
 ac whoami
