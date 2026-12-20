@@ -173,6 +173,37 @@ def notifications_set_preference(
         rprint(styled("[green]Preference {}/{} {}[/green]", type_, channel, state))
 
 
+@app.command("set-preferences")
+def notifications_set_preferences(
+    ctx: typer.Context,
+    types: list[str] = typer.Option(..., "--type", help="Notification type (repeat for more)"),
+    channels: list[str] = typer.Option(
+        ["in_app", "email"],
+        "--channel",
+        help="in_app or email (repeat for both; default both)",
+    ),
+    enabled: bool = typer.Option(..., "--enabled/--disabled", help="Enable/disable channels"),
+    json_output: bool = JSON_OPTION,
+) -> None:
+    """Set many notification preferences (types x channels) in one request."""
+    set_json_mode(json_output)
+    body = {
+        "preferences": [
+            {"type": type_, "channel": channel, "enabled": enabled}
+            for type_ in types
+            for channel in channels
+        ]
+    }
+    resp = _api_request("put", f"{_NOTIFICATIONS}/preferences/bulk", json=body)
+
+    data = resp.json() if resp.content else {}
+    if json_output:
+        print_json(data or body)
+    else:
+        state = "enabled" if enabled else "disabled"
+        rprint(styled("[green]{} preferences {}[/green]", len(body["preferences"]), state))
+
+
 @app.command("reset-preferences")
 def notifications_reset_preferences(
     ctx: typer.Context,

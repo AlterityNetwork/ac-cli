@@ -111,6 +111,50 @@ def test_notifications_set_preference(invoke, mock_api):
     assert body == {"type": "mention", "channel": "email", "enabled": False}
 
 
+def test_notifications_set_preferences_sends_one_bulk_request(invoke, mock_api):
+    route = mock_api.put("/api/v1/notifications/preferences/bulk").respond(200, json=[])
+    result = invoke(
+        [
+            "notifications",
+            "set-preferences",
+            "--type",
+            "mention",
+            "--type",
+            "reply",
+            "--disabled",
+        ]
+    )
+    assert result.exit_code == 0
+    assert route.call_count == 1
+    body = json.loads(route.calls.last.request.content)
+    assert body == {
+        "preferences": [
+            {"type": "mention", "channel": "in_app", "enabled": False},
+            {"type": "mention", "channel": "email", "enabled": False},
+            {"type": "reply", "channel": "in_app", "enabled": False},
+            {"type": "reply", "channel": "email", "enabled": False},
+        ]
+    }
+
+
+def test_notifications_set_preferences_one_channel_json(invoke, mock_api):
+    mock_api.put("/api/v1/notifications/preferences/bulk").respond(200, json=[{"type": "mention"}])
+    result = invoke(
+        [
+            "notifications",
+            "set-preferences",
+            "--type",
+            "mention",
+            "--channel",
+            "email",
+            "--enabled",
+            "--json",
+        ]
+    )
+    assert result.exit_code == 0
+    assert json.loads(result.output) == [{"type": "mention"}]
+
+
 def test_notifications_read_not_found(invoke, mock_api):
     mock_api.post("/api/v1/notifications/missing/read").respond(404, json={"detail": "no"})
     result = invoke(["notifications", "read", "missing"])
