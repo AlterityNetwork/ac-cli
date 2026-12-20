@@ -92,6 +92,7 @@ def test_limit_overrides_clear(invoke, mock_api):
 def test_limit_overrides_clear_aborted(invoke, mock_api):
     result = invoke(["admin", "limit-overrides", "clear", "--org-id", ORG], input="n\n")
     assert result.exit_code == 1
+    assert "Aborted" in result.output
 
 
 def test_limit_overrides_clear_not_found(invoke, mock_api):

@@ -127,6 +127,7 @@ def test_legal_docs_delete_confirm(invoke, mock_api):
 def test_legal_docs_delete_abort(invoke, mock_api):
     result = invoke(["admin", "legal-docs", "delete", "doc-1"], input="n\n")
     assert result.exit_code == 1
+    assert "Aborted" in result.output
 
 
 def test_legal_docs_set_current(invoke, mock_api):

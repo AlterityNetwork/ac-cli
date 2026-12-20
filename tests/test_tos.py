@@ -99,6 +99,7 @@ def test_update_config_json(invoke, mock_api):
 def test_update_config_no_fields(invoke, mock_api):
     result = invoke(["tos", "update-config"])
     assert result.exit_code == 1
+    assert "No fields" in result.output
 
 
 def test_update_config_sends_api_field_names(invoke, mock_api):

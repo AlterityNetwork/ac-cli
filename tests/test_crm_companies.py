@@ -372,6 +372,7 @@ def test_companies_delete_json(invoke, mock_api):
 def test_companies_delete_aborted(invoke, mock_api):
     result = invoke(["crm", "companies", "delete", "c1"], input="n\n")
     assert result.exit_code == 1
+    assert "Aborted" in result.output
 
 
 def test_companies_delete_with_delete_people(invoke, mock_api):
@@ -504,6 +505,7 @@ def test_companies_bulk_delete_without_flag_omits_field(invoke, mock_api):
 def test_companies_bulk_delete_aborted(invoke, mock_api):
     result = invoke(["crm", "companies", "bulk-delete", "--ids", "c1,c2"], input="n\n")
     assert result.exit_code == 1
+    assert "Aborted" in result.output
 
 
 def test_companies_bulk_delete_empty_ids(invoke, mock_api):

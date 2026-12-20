@@ -250,6 +250,7 @@ def test_activities_update_assigned_to_me_sentinel(invoke, mock_api):
 def test_activities_update_no_fields(invoke, mock_api):
     result = invoke(["crm", "activities", "update", "a1"])
     assert result.exit_code == 1
+    assert "No fields" in result.output
 
 
 def test_activities_complete(invoke, mock_api):
@@ -314,3 +315,4 @@ def test_activities_delete_json(invoke, mock_api):
 def test_activities_delete_aborted(invoke, mock_api):
     result = invoke(["crm", "activities", "delete", "a1"], input="n\n")
     assert result.exit_code == 1
+    assert "Aborted" in result.output

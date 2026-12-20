@@ -178,6 +178,7 @@ def test_people_update_with_phone(invoke, mock_api):
 def test_people_update_no_fields(invoke, mock_api):
     result = invoke(["crm", "people", "update", "p1"])
     assert result.exit_code == 1
+    assert "No fields" in result.output
 
 
 def test_people_delete_with_yes(invoke, mock_api):
@@ -198,6 +199,7 @@ def test_people_delete_json(invoke, mock_api):
 def test_people_delete_aborted(invoke, mock_api):
     result = invoke(["crm", "people", "delete", "p1"], input="n\n")
     assert result.exit_code == 1
+    assert "Aborted" in result.output
 
 
 def test_people_approve(invoke, mock_api):

@@ -159,6 +159,7 @@ def test_styles_delete_with_yes(invoke, mock_api):
 def test_styles_delete_aborted(invoke, mock_api):
     result = invoke(["styles", "delete", "ws-1"], input="n\n")
     assert result.exit_code == 1
+    assert "Aborted" in result.output
 
 
 SAMPLE_TRAINING_SESSION_RESPONSE = {

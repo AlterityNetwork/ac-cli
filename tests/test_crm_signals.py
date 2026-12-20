@@ -210,6 +210,7 @@ def test_signals_delete_yes(invoke, mock_api):
 def test_signals_delete_aborted(invoke, mock_api):
     result = invoke(["crm", "signals", "delete", "sig-1"], input="n\n")
     assert result.exit_code == 1
+    assert "Aborted" in result.output
 
 
 def test_signals_get_not_found(invoke, mock_api):

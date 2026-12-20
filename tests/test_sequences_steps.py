@@ -53,6 +53,7 @@ def test_steps_update(invoke, mock_api):
 def test_steps_update_no_fields(invoke, mock_api):
     result = invoke(["sequences", "steps", "update", "seq-1", "step-1"])
     assert result.exit_code == 1
+    assert "No fields" in result.output
 
 
 def test_steps_delete_with_yes(invoke, mock_api):
@@ -65,6 +66,7 @@ def test_steps_delete_with_yes(invoke, mock_api):
 def test_steps_delete_aborted(invoke, mock_api):
     result = invoke(["sequences", "steps", "delete", "seq-1", "step-1"], input="n\n")
     assert result.exit_code == 1
+    assert "Aborted" in result.output
 
 
 def test_steps_reorder(invoke, mock_api):

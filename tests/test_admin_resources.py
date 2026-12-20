@@ -93,6 +93,7 @@ def test_resources_update(invoke, mock_api):
 def test_resources_update_no_fields(invoke, mock_api):
     result = invoke(["admin", "resources", "update", "r-1"])
     assert result.exit_code == 1
+    assert "No fields" in result.output
 
 
 def test_resources_delete(invoke, mock_api):
@@ -105,6 +106,7 @@ def test_resources_delete(invoke, mock_api):
 def test_resources_delete_abort(invoke, mock_api):
     result = invoke(["admin", "resources", "delete", "r-1"], input="n\n")
     assert result.exit_code != 0
+    assert "Aborted" in result.output
 
 
 def test_resources_reprocess(invoke, mock_api):

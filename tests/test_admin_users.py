@@ -127,6 +127,7 @@ def test_users_delete_with_yes(invoke, mock_api):
 def test_users_delete_aborted(invoke, mock_api):
     result = invoke(["admin", "users", "delete", "u-1"], input="n\n")
     assert result.exit_code == 1
+    assert "Aborted" in result.output
 
 
 def test_users_search(invoke, mock_api):
@@ -160,6 +161,7 @@ def test_users_require_tos_resign_json(invoke, mock_api):
 def test_users_require_tos_resign_aborted(invoke, mock_api):
     result = invoke(["admin", "users", "require-tos-resign", "u-1"], input="n\n")
     assert result.exit_code == 1
+    assert "Aborted" in result.output
 
 
 def test_users_require_tos_resign_empty_body(invoke, mock_api):

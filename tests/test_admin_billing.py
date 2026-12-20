@@ -187,6 +187,7 @@ def test_billing_refund_json_prints_generated_request_id_to_stderr(invoke, mock_
 def test_billing_refund_aborted(invoke, mock_api):
     result = invoke(["admin", "billing", "refund", "ch_1"], input="n\n")
     assert result.exit_code == 1
+    assert "Aborted" in result.output
 
 
 def test_billing_refund_validation_error_maps_exit_code(invoke, mock_api):

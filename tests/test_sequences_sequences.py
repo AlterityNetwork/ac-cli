@@ -95,6 +95,7 @@ def test_sequences_update(invoke, mock_api):
 def test_sequences_update_no_fields(invoke, mock_api):
     result = invoke(["sequences", "sequences", "update", "seq-1"])
     assert result.exit_code == 1
+    assert "No fields" in result.output
 
 
 def test_sequences_create_skip_non_working_days(invoke, mock_api):
@@ -199,6 +200,7 @@ def test_sequences_delete_with_yes(invoke, mock_api):
 def test_sequences_delete_aborted(invoke, mock_api):
     result = invoke(["sequences", "sequences", "delete", "seq-1"], input="n\n")
     assert result.exit_code == 1
+    assert "Aborted" in result.output
 
 
 def test_sequences_launch(invoke, mock_api):

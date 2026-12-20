@@ -230,6 +230,7 @@ def test_recipients_remove_with_yes(invoke, mock_api):
 def test_recipients_remove_aborted(invoke, mock_api):
     result = invoke(["sequences", "recipients", "remove", "seq-1", "r1"], input="n\n")
     assert result.exit_code == 1
+    assert "Aborted" in result.output
 
 
 HISTORY = {

@@ -216,6 +216,7 @@ def test_companies_delete_yes(invoke, mock_api):
 def test_companies_delete_abort(invoke, mock_api):
     result = invoke(["admin", "intelligence", "companies", "delete", "co-1"], input="n\n")
     assert result.exit_code == 1
+    assert "Aborted" in result.output
 
 
 def test_companies_bulk_delete_yes(invoke, mock_api):

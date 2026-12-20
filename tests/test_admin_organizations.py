@@ -154,6 +154,7 @@ def test_orgs_delete_with_yes(invoke, mock_api):
 def test_orgs_delete_aborted(invoke, mock_api):
     result = invoke(["admin", "orgs", "delete", "org-1"], input="n\n")
     assert result.exit_code == 1
+    assert "Aborted" in result.output
 
 
 def test_orgs_members(invoke, mock_api):
@@ -199,6 +200,7 @@ def test_orgs_remove_member_with_yes(invoke, mock_api):
 def test_orgs_remove_member_aborted(invoke, mock_api):
     result = invoke(["admin", "orgs", "remove-member", "org-1", "u-1"], input="n\n")
     assert result.exit_code == 1
+    assert "Aborted" in result.output
 
 
 def test_orgs_transfer_ownership(invoke, mock_api):
@@ -238,6 +240,7 @@ def test_orgs_unsuspend(invoke, mock_api):
 def test_orgs_suspend_aborted(invoke, mock_api):
     result = invoke(["admin", "orgs", "suspend", "org-1", "--reason", "non_payment"], input="n\n")
     assert result.exit_code == 1
+    assert "Aborted" in result.output
 
 
 def test_orgs_unsuspend_json(invoke, mock_api):

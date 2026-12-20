@@ -102,6 +102,7 @@ def test_resources_delete_confirm(invoke, mock_api):
 def test_resources_delete_abort(invoke, mock_api):
     result = invoke(["resources", "delete", "res-1"], input="n\n")
     assert result.exit_code == 1
+    assert "Aborted" in result.output
 
 
 def test_resources_status(invoke, mock_api):

@@ -999,6 +999,7 @@ def test_runs_cancel_asks_first(invoke, mock_api):
     )
     result = invoke(["agentic", "runs", "cancel", SAMPLE_RUN["id"]], input="n\n")
     assert result.exit_code != 0
+    assert "Aborted" in result.output
 
 
 def test_runs_cancel_with_yes(invoke, mock_api):

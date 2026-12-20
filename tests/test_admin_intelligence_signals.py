@@ -285,6 +285,7 @@ def test_sources_update(invoke, mock_api):
 def test_sources_update_with_no_fields_errors(invoke):
     result = invoke(["admin", "intelligence", "sources", "update", "src-1"])
     assert result.exit_code == 1
+    assert "No fields" in result.output
 
 
 def test_sources_delete(invoke, mock_api):
