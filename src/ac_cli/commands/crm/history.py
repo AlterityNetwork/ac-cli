@@ -3,9 +3,8 @@
 from __future__ import annotations
 
 import typer
-from rich import print as rprint
 
-from ac_cli.commands._helpers import JSON_OPTION, set_json_mode
+from ac_cli.commands._helpers import JSON_OPTION, refuse_local, set_json_mode
 from ac_cli.commands.crm import _CRM, _api_request
 from ac_cli.formatting import print_json, print_table
 
@@ -25,8 +24,7 @@ def history(
     """
     set_json_mode(json_output)
     if bool(company_id) == bool(person_id):
-        rprint("[red]Error:[/red] give exactly one of --company and --person")
-        raise typer.Exit(code=2)
+        refuse_local("give exactly one of --company and --person")
 
     params: dict = {"limit": limit, "offset": offset}
     if company_id:

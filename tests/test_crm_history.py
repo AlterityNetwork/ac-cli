@@ -78,6 +78,21 @@ def test_history_needs_exactly_one_subject(invoke, mock_api):
 
     assert neither.exit_code == 2
     assert both.exit_code == 2
+    assert "Invalid option: give exactly one of --company and --person" in neither.output
+    assert not route.called
+
+
+def test_history_subject_refusal_answers_json(invoke, mock_api):
+    route = mock_api.get("/api/v1/crm/history").respond(200, json=HISTORY)
+
+    result = invoke(["crm", "history", "--json"])
+
+    assert result.exit_code == 2
+    assert json.loads(result.output) == {
+        "error": True,
+        "status_code": None,
+        "detail": "give exactly one of --company and --person",
+    }
     assert not route.called
 
 
