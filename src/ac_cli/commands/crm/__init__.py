@@ -192,6 +192,7 @@ from ac_cli.commands.crm.communications import communications_app  # noqa: E402
 from ac_cli.commands.crm.companies import companies_app  # noqa: E402
 from ac_cli.commands.crm.deals import deals_app  # noqa: E402
 from ac_cli.commands.crm.digests import digests_app  # noqa: E402
+from ac_cli.commands.crm.history import history  # noqa: E402
 from ac_cli.commands.crm.imports import imports_app  # noqa: E402
 from ac_cli.commands.crm.lists import lists_app  # noqa: E402
 from ac_cli.commands.crm.people import people_app  # noqa: E402
@@ -210,3 +211,4 @@ app.add_typer(saved_filters_app, name="saved-filters")
 app.add_typer(communications_app, name="comms")
 app.add_typer(imports_app, name="import")
 app.add_typer(signals_app, name="signals")
+app.command("history")(history)
