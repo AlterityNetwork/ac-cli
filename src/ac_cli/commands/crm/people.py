@@ -24,8 +24,11 @@ PEOPLE_TABLE_COLUMNS = [
     ("email", "Email"),
     ("current_title", "Title"),
     ("lifecycle_stage", "Stage"),
+    ("section", "Section"),
     ("id", "ID"),
 ]
+
+RELATIONSHIP_TYPES = "client, former_client, lost_pitch, partner, former_colleague, other"
 
 
 @people_app.command("list")
@@ -51,6 +54,11 @@ def people_list(
     added_by_user: str | None = typer.Option(
         None, "--added-by-user", help="Filter to records added by a specific user ID"
     ),
+    section: str | None = typer.Option(
+        None,
+        "--section",
+        help="Filter by section: 'relationships' or 'prospects'",
+    ),
     json_output: bool = JSON_OPTION,
 ) -> None:
     """List people."""
@@ -66,6 +74,8 @@ def people_list(
         params["added_by_type"] = added_by_type
     if added_by_user:
         params["added_by_user_id"] = added_by_user
+    if section:
+        params["section"] = section
 
     resp = _api_request("get", f"{_CRM}/people", params=params)
 
@@ -113,6 +123,10 @@ def people_get(
             ("current_title", "Title"),
             ("current_company_text", "Company"),
             ("lifecycle_stage", "Stage"),
+            ("section", "Section"),
+            ("relationship_type", "Relationship"),
+            ("relationship_marked_at", "Marked At"),
+            ("relationship_marked_by", "Marked By"),
             ("location", "Location"),
             ("country", "Country"),
             ("tags", "Tags"),
@@ -295,6 +309,72 @@ def people_delete(
         print_json({"ok": True, "id": resolved, "action": "delete"})
     else:
         rprint(styled("[green]Deleted person {}[/green]", resolved))
+
+
+@people_app.command("mark-relationship")
+def people_mark_relationship(
+    person_id: str | None = typer.Argument(None, help="Person ID"),
+    person_name: str | None = typer.Option(
+        None, "--person-name", help="Person name (auto-resolves to ID)"
+    ),
+    relationship_type: str = typer.Option(
+        ...,
+        "--type",
+        help=f"How you know them: {RELATIONSHIP_TYPES}",
+    ),
+    json_output: bool = JSON_OPTION,
+) -> None:
+    """Mark a person as a relationship. Their company moves to Relationships."""
+    set_json_mode(json_output)
+    resolved = _require_id(
+        _resolve_contact_id(person_id, person_name, _CRM),
+        id_label="person ID",
+        name_flag="--person-name",
+    )
+    resp = _api_request(
+        "post",
+        f"{_CRM}/people/{resolved}/relationship",
+        json={"relationship_type": relationship_type},
+    )
+
+    data = resp.json()
+    if json_output:
+        print_json(data)
+    else:
+        label = data.get("full_name") or data.get("email") or data["id"]
+        rprint(
+            styled(
+                "[green]Marked {} as {}[/green] (section: {})",
+                label,
+                data.get("relationship_type"),
+                data.get("section"),
+            )
+        )
+
+
+@people_app.command("unmark-relationship")
+def people_unmark_relationship(
+    person_id: str | None = typer.Argument(None, help="Person ID"),
+    person_name: str | None = typer.Option(
+        None, "--person-name", help="Person name (auto-resolves to ID)"
+    ),
+    json_output: bool = JSON_OPTION,
+) -> None:
+    """Remove the relationship mark. The company moves back if nobody else there is marked."""
+    set_json_mode(json_output)
+    resolved = _require_id(
+        _resolve_contact_id(person_id, person_name, _CRM),
+        id_label="person ID",
+        name_flag="--person-name",
+    )
+    resp = _api_request("delete", f"{_CRM}/people/{resolved}/relationship")
+
+    data = resp.json()
+    if json_output:
+        print_json(data)
+    else:
+        label = data.get("full_name") or data.get("email") or data["id"]
+        rprint(styled("[green]Unmarked {}[/green] (section: {})", label, data.get("section")))
 
 
 @people_app.command("bulk-upsert")

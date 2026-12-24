@@ -39,6 +39,11 @@ def signals_list(
         None, "--company-ids", help="Comma-separated company IDs"
     ),
     person_id: str | None = typer.Option(None, "--person-id", help="Filter by person"),
+    section: str | None = typer.Option(
+        None,
+        "--section",
+        help="Only signals on companies in this section: 'relationships' or 'prospects'",
+    ),
     limit: int = typer.Option(50, help="Max results"),
     offset: int = typer.Option(0, help="Offset"),
     json_output: bool = JSON_OPTION,
@@ -54,6 +59,8 @@ def signals_list(
         params["company_ids"] = company_ids
     if person_id:
         params["person_id"] = person_id
+    if section:
+        params["section"] = section
 
     resp = _api_request("get", f"{_CRM}/signals", params=params)
 
