@@ -89,6 +89,7 @@ def test_history_empty(invoke, mock_api):
     result = invoke(["crm", "history", "--person", "p-1"])
 
     assert result.exit_code == 0
+    assert "0 total" in result.output
 
 
 def test_history_validation_error_exit_code(invoke, mock_api):
