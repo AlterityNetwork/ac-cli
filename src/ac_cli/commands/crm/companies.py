@@ -94,6 +94,16 @@ def companies_list(
         help="Filter by acquisition source (matches the `sources` array, "
         "e.g. 'sonar_v1', 'csv_import')",
     ),
+    section: str | None = typer.Option(
+        None,
+        "--section",
+        help="Filter by section: 'relationships' or 'prospects'",
+    ),
+    has_open_opportunity: bool | None = typer.Option(
+        None,
+        "--has-open-opportunity/--no-open-opportunity",
+        help="Filter by open deals (a deal outside the won and lost stages)",
+    ),
     view: CompaniesListView = typer.Option(
         CompaniesListView.full,
         "--view",
@@ -132,6 +142,10 @@ def companies_list(
         params["employee_count_band"] = employee_band
     if source:
         params["source"] = source
+    if section:
+        params["section"] = section
+    if has_open_opportunity is not None:
+        params["has_open_opportunity"] = has_open_opportunity
     resp = _api_request("get", f"{_CRM}/companies", params=params)
 
     data = resp.json()
@@ -145,6 +159,7 @@ def companies_list(
             ("name", "Name"),
             ("industry", "Industry"),
             ("lifecycle_stage", "Stage"),
+            ("section", "Section"),
             ("location", "Location"),
             ("id", "ID"),
         ],
@@ -198,6 +213,7 @@ def companies_get(
             ("website", "Website"),
             ("industry", "Industry"),
             ("lifecycle_stage", "Stage"),
+            ("section", "Section"),
             ("location", "Location"),
             ("address", "Address"),
             ("country", "Country"),

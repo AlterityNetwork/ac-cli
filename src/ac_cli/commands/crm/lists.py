@@ -67,10 +67,46 @@ def lists_get(
             ("member_count", "Members"),
             ("person_count", "People"),
             ("company_count", "Companies"),
+            ("is_relationships_list", "Relationships list"),
+            ("relationship_type", "Relationship"),
             ("created_at", "Created"),
             ("updated_at", "Updated"),
         ],
     )
+
+
+@lists_app.command("mark-relationship")
+def lists_mark_relationship(
+    ctx: typer.Context,
+    list_id: str = typer.Argument(..., help="List ID"),
+    relationship_type: str = typer.Option(
+        ...,
+        "--type",
+        help="How you know the people: client, former_client, lost_pitch, "
+        "partner, former_colleague, other",
+    ),
+    json_output: bool = JSON_OPTION,
+) -> None:
+    """Mark a list as a relationships list. Unmarked people on it take the type."""
+    set_json_mode(json_output)
+    resp = _api_request(
+        "post",
+        f"{_CRM}/lists/{list_id}/relationship",
+        json={"relationship_type": relationship_type},
+    )
+
+    data = resp.json()
+    if json_output:
+        print_json(data)
+    else:
+        rprint(
+            styled(
+                "[green]Marked list {} as {}[/green] ({} people newly marked)",
+                data["name"],
+                data.get("relationship_type"),
+                data.get("marked_people_count", 0),
+            )
+        )
 
 
 @lists_app.command("create")
