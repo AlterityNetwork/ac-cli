@@ -274,3 +274,66 @@ def test_deals_pipeline_stats_json(invoke, mock_api):
     assert result.exit_code == 0
     parsed = json.loads(result.output)
     assert parsed["by_currency"][0]["total_weighted"] == 1000.0
+
+
+def test_deals_list_no_company_filter(invoke, mock_api):
+    """--no-company forwards has_company=false."""
+    route = mock_api.get("/api/v1/crm/deals").respond(200, json=[])
+    result = invoke(["crm", "deals", "list", "--no-company", "--json"])
+    assert result.exit_code == 0
+    assert "has_company=false" in str(route.calls.last.request.url)
+
+
+def test_deals_update_next_step_fields(invoke, mock_api):
+    route = mock_api.patch("/api/v1/crm/deals/d1").respond(200, json=SAMPLE_DEAL)
+    result = invoke(
+        [
+            "crm",
+            "deals",
+            "update",
+            "d1",
+            "--next-step-due-date",
+            "2026-12-30",
+            "--next-step-type",
+            "waiting",
+        ]
+    )
+    assert result.exit_code == 0
+    body = json.loads(route.calls.last.request.content)
+    assert body == {"next_step_due_date": "2026-12-30", "next_step_type": "waiting"}
+
+
+def test_deals_create_next_step_fields(invoke, mock_api):
+    mock_api.get("/whoami").respond(200, json=WHOAMI_RESPONSE)
+    route = mock_api.post("/api/v1/crm/deals").respond(201, json=SAMPLE_DEAL)
+    result = invoke(
+        [
+            "crm",
+            "deals",
+            "create",
+            "--name",
+            "X",
+            "--next-step-due-date",
+            "2026-12-30",
+            "--next-step-type",
+            "meeting",
+        ]
+    )
+    assert result.exit_code == 0
+    body = json.loads(route.calls.last.request.content)
+    assert body["next_step_due_date"] == "2026-12-30"
+    assert body["next_step_type"] == "meeting"
+
+
+def test_deals_get_shows_next_step_and_tracker_group(invoke, mock_api):
+    deal = {
+        **SAMPLE_DEAL,
+        "next_step_due_date": "2026-12-30",
+        "next_step_type": "waiting",
+        "tracker_group": "waiting_on_them",
+    }
+    mock_api.get("/api/v1/crm/deals/d1").respond(200, json=deal)
+    result = invoke(["crm", "deals", "get", "d1"])
+    assert result.exit_code == 0
+    assert "2026-12-30" in result.output
+    assert "waiting_on_them" in result.output
