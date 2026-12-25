@@ -15,7 +15,6 @@ LIST = {
     "name": "Old clients",
     "type": "static",
     "relationship_type": "client",
-    "is_relationships_list": True,
     "marked_people_count": 3,
 }
 EMPTY = {"data": [], "total": 0, "limit": 100, "offset": 0, "has_more": False}
@@ -82,6 +81,25 @@ def test_lists_mark_relationship_json(invoke, mock_api):
     result = invoke(["crm", "lists", "mark-relationship", "l1", "--type", "client", "--json"])
     assert result.exit_code == 0
     assert json.loads(result.output)["marked_people_count"] == 3
+
+
+def test_lists_unmark_relationship(invoke, mock_api):
+    route = mock_api.delete("/api/v1/crm/lists/l1/relationship").respond(
+        200, json={**LIST, "relationship_type": None}
+    )
+    result = invoke(["crm", "lists", "unmark-relationship", "l1"])
+    assert result.exit_code == 0
+    assert route.called
+    assert "Unmarked list Old clients" in result.output
+
+
+def test_lists_unmark_relationship_json(invoke, mock_api):
+    mock_api.delete("/api/v1/crm/lists/l1/relationship").respond(
+        200, json={**LIST, "relationship_type": None}
+    )
+    result = invoke(["crm", "lists", "unmark-relationship", "l1", "--json"])
+    assert result.exit_code == 0
+    assert json.loads(result.output)["relationship_type"] is None
 
 
 def test_people_list_section_filter_and_column(invoke, mock_api):

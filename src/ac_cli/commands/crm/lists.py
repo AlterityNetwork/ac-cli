@@ -67,7 +67,6 @@ def lists_get(
             ("member_count", "Members"),
             ("person_count", "People"),
             ("company_count", "Companies"),
-            ("is_relationships_list", "Relationships list"),
             ("relationship_type", "Relationship"),
             ("created_at", "Created"),
             ("updated_at", "Updated"),
@@ -107,6 +106,23 @@ def lists_mark_relationship(
                 data.get("marked_people_count", 0),
             )
         )
+
+
+@lists_app.command("unmark-relationship")
+def lists_unmark_relationship(
+    ctx: typer.Context,
+    list_id: str = typer.Argument(..., help="List ID"),
+    json_output: bool = JSON_OPTION,
+) -> None:
+    """Clear the relationship type of a list. People on it keep their marks."""
+    set_json_mode(json_output)
+    resp = _api_request("delete", f"{_CRM}/lists/{list_id}/relationship")
+
+    data = resp.json()
+    if json_output:
+        print_json(data)
+    else:
+        rprint(styled("[green]Unmarked list {}[/green]", data["name"]))
 
 
 @lists_app.command("create")
