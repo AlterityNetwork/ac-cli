@@ -64,6 +64,9 @@ def deals_list(
         "--max-amount",
         help="ENG-1113: include only deals with amount <= this value.",
     ),
+    no_company: bool = typer.Option(
+        False, "--no-company", help="List only deals that have no company."
+    ),
     limit: int = typer.Option(100, help="Max results"),
     offset: int = typer.Option(0, help="Offset"),
     json_output: bool = JSON_OPTION,
@@ -91,6 +94,8 @@ def deals_list(
         params["min_amount"] = min_amount
     if max_amount is not None:
         params["max_amount"] = max_amount
+    if no_company:
+        params["has_company"] = "false"
 
     resp = _api_request("get", f"{_CRM}/deals", params=params)
 
@@ -194,6 +199,9 @@ def deals_get(
             ("owner_user_id", "Owner ID"),
             ("tags", "Tags"),
             ("next_steps", "Next Steps"),
+            ("next_step_due_date", "Next Step Due"),
+            ("next_step_type", "Next Step Type"),
+            ("tracker_group", "Tracker Group"),
             ("lost_reason", "Lost Reason"),
             ("created_at", "Created"),
             ("updated_at", "Updated"),
@@ -219,6 +227,12 @@ def deals_create(
     expected_close_date: str | None = typer.Option(None, "--expected-close-date", help="ISO date"),
     tags: str | None = typer.Option(None, help="Comma-separated tags"),
     next_steps: str | None = typer.Option(None, "--next-steps", help="Next steps"),
+    next_step_due_date: str | None = typer.Option(
+        None, "--next-step-due-date", help="Due date of the next step (ISO date)"
+    ),
+    next_step_type: str | None = typer.Option(
+        None, "--next-step-type", help="Next step type: action, waiting or meeting"
+    ),
     json_output: bool = JSON_OPTION,
 ) -> None:
     """Create a new deal."""
@@ -234,6 +248,8 @@ def deals_create(
         expected_close_date=expected_close_date,
         tags=tags,
         next_steps=next_steps,
+        next_step_due_date=next_step_due_date,
+        next_step_type=next_step_type,
     )
     if resolved_contact is not None:
         body["primary_contact_id"] = resolved_contact
@@ -271,6 +287,12 @@ def deals_update(
     expected_close_date: str | None = typer.Option(None, "--expected-close-date", help="ISO date"),
     tags: str | None = typer.Option(None, help="Comma-separated tags"),
     next_steps: str | None = typer.Option(None, "--next-steps", help="Next steps"),
+    next_step_due_date: str | None = typer.Option(
+        None, "--next-step-due-date", help="Due date of the next step (ISO date)"
+    ),
+    next_step_type: str | None = typer.Option(
+        None, "--next-step-type", help="Next step type: action, waiting or meeting"
+    ),
     json_output: bool = JSON_OPTION,
 ) -> None:
     """Update an existing deal."""
@@ -291,6 +313,8 @@ def deals_update(
         expected_close_date=expected_close_date,
         tags=tags,
         next_steps=next_steps,
+        next_step_due_date=next_step_due_date,
+        next_step_type=next_step_type,
     )
     if resolved_contact is not None:
         body["primary_contact_id"] = resolved_contact
