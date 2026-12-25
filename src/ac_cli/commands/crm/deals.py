@@ -293,6 +293,11 @@ def deals_update(
     next_step_type: str | None = typer.Option(
         None, "--next-step-type", help="Next step type: action, waiting or meeting"
     ),
+    clear_next_step_due_date: bool = typer.Option(
+        False,
+        "--clear-next-step-due-date",
+        help="Remove the due date of the next step (sets it to null)",
+    ),
     json_output: bool = JSON_OPTION,
 ) -> None:
     """Update an existing deal."""
@@ -302,6 +307,11 @@ def deals_update(
         id_label="deal ID",
         name_flag="--deal-name",
     )
+    if clear_next_step_due_date and next_step_due_date is not None:
+        raise typer.BadParameter(
+            "Cannot use --next-step-due-date with --clear-next-step-due-date",
+            param_hint="--clear-next-step-due-date",
+        )
     resolved_company = _resolve_company_id(company_id, company_name, _CRM)
     resolved_contact = _resolve_contact_id(contact_id, contact_name, _CRM)
     body = _build_body(
@@ -316,6 +326,8 @@ def deals_update(
         next_step_due_date=next_step_due_date,
         next_step_type=next_step_type,
     )
+    if clear_next_step_due_date:
+        body["next_step_due_date"] = None
     if resolved_contact is not None:
         body["primary_contact_id"] = resolved_contact
 

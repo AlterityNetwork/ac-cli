@@ -337,3 +337,26 @@ def test_deals_get_shows_next_step_and_tracker_group(invoke, mock_api):
     assert result.exit_code == 0
     assert "2026-12-30" in result.output
     assert "waiting_on_them" in result.output
+
+
+def test_deals_update_clears_the_next_step_due_date(invoke, mock_api):
+    route = mock_api.patch("/api/v1/crm/deals/d1").respond(200, json=SAMPLE_DEAL)
+    result = invoke(["crm", "deals", "update", "d1", "--clear-next-step-due-date"])
+    assert result.exit_code == 0
+    body = json.loads(route.calls.last.request.content)
+    assert body == {"next_step_due_date": None}
+
+
+def test_deals_update_rejects_a_date_with_the_clear_flag(invoke, mock_api):
+    result = invoke(
+        [
+            "crm",
+            "deals",
+            "update",
+            "d1",
+            "--next-step-due-date",
+            "2026-12-30",
+            "--clear-next-step-due-date",
+        ]
+    )
+    assert result.exit_code != 0
